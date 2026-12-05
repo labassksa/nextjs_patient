@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import s from "../womensHealth.module.css";
 
-/* Preview of the pre-consultation assessment. Answers stay in local state only
-   (nothing is sent) until the womensHealth bundle exists on the backend. */
+/* Plan choice + pre-consultation assessment. Preview only: answers stay in local
+   state (nothing is sent) until the womensHealth bundle exists on the backend. */
 
 type Question =
   | { q: string; note?: string; type: "num"; unit: string }
@@ -14,7 +14,16 @@ type Question =
 const YES_NO = ["نعم", "لا"];
 const NONE = "لا شيء";
 
+const PLAN_MONTHLY = "الباقة الشهرية · ٣ استشارات · ١١٠٠ ريال";
+const PLAN_QUARTERLY = "باقة ٣ شهور · ٩ استشارات · ٢٩٩٩ ريال";
+
 const STEPS: { label: string; title: string; sub?: string; questions: Question[] }[] = [
+  {
+    label: "الباقة",
+    title: "اختاري باقة الاستشارات",
+    sub: "كل الاستشارات مع د. سارة الشهري.",
+    questions: [{ q: "أي باقة تناسبك؟", type: "single", options: [PLAN_QUARTERLY, PLAN_MONTHLY] }],
+  },
   {
     label: "معلوماتك",
     title: "لنبدأ بمعلوماتك الأساسية",
@@ -77,6 +86,12 @@ export default function SurveyPreview() {
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const boxRef = useRef<HTMLDivElement>(null);
 
+  // Plan pre-selected from the landing page (?plan=monthly|quarterly), quarterly by default
+  useEffect(() => {
+    const plan = new URLSearchParams(window.location.search).get("plan");
+    setAnswers((p) => ({ ...p, "0-0": plan === "monthly" ? PLAN_MONTHLY : PLAN_QUARTERLY }));
+  }, []);
+
   const scrollToBox = () => boxRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const setOne = (key: string, val: string) => setAnswers((p) => ({ ...p, [key]: val }));
@@ -93,7 +108,7 @@ export default function SurveyPreview() {
   const restart = () => {
     setDone(false);
     setStep(0);
-    setAnswers({});
+    setAnswers((p) => ({ "0-0": p["0-0"] }));
   };
 
   if (done) {

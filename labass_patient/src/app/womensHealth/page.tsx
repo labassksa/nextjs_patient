@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import s from "./womensHealth.module.css";
-import SurveyPreview from "./_components/SurveyPreview";
+
+const SUBSCRIBE_HREF = "/womensHealth/subscribe";
 
 const icons: Record<string, JSX.Element> = {
   flash: <path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.3 1.6 1.1 2.6 2.3 3C11 8.5 11 6 12 3z" />,
@@ -89,6 +90,7 @@ export default function WomensHealth() {
             <div className={s.mark} />
             <span className={s.bname}>لاباس</span>
           </Link>
+          <Link href={SUBSCRIBE_HREF} className={s.navCta}>اشتركي</Link>
         </nav>
       </div>
 
@@ -110,6 +112,7 @@ export default function WomensHealth() {
               <span className={s.badge}><span className={s.badgeDot} />محادثة أو مكالمة</span>
               <span className={s.badge}><span className={s.badgeDot} />خصوصية تامّة</span>
             </div>
+            <Link href={SUBSCRIBE_HREF} className={s.heroBtn}>اشتركي الآن ←</Link>
             <p className={s.rxLine}>
               عند الحاجة، تصف الطبيبة العلاج الهرموني (<span className={s.lat}>Estradiol</span>) عن طريق الفم أو الجلد.
             </p>
@@ -229,6 +232,7 @@ export default function WomensHealth() {
                 <li>خطّة علاجية مخصّصة</li>
                 <li>وصفة طبّية إلكترونية عند الحاجة</li>
               </ul>
+              <Link href={`${SUBSCRIBE_HREF}?plan=monthly`} className={s.planCta} onClick={(e) => e.stopPropagation()}>اشتركي بالباقة الشهرية</Link>
             </div>
             <div className={`${s.plan} ${selectedPlan === "quarterly" ? s.planSel : ""}`} onClick={() => setSelectedPlan("quarterly")}>
               <div className={s.planHead}>
@@ -243,17 +247,9 @@ export default function WomensHealth() {
                 <li>خطّة علاجية تتعدّل حسب استجابتك</li>
                 <li>متابعة حتى تستقرّ الأعراض</li>
               </ul>
+              <Link href={`${SUBSCRIBE_HREF}?plan=quarterly`} className={s.planCta} onClick={(e) => e.stopPropagation()}>اشتركي بباقة ٣ شهور</Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ─── SURVEY ─── */}
-      <section id="survey" className={`${s.blk} ${s.blkSoft}`}>
-        <div className={s.wrap}>
-          <h2 className={s.sh}>التقييم الطبّي قبل استشارتك</h2>
-          <p className={s.ss}>دقائق قليلة، والطبيبة تقرأ إجاباتك قبل أول استشارة عشان تبدأ معك من حيث تحتاجين.</p>
-          <SurveyPreview />
         </div>
       </section>
 
@@ -288,6 +284,14 @@ export default function WomensHealth() {
               <p className={s.faqA}>{f.a}</p>
             </details>
           ))}
+        </div>
+      </section>
+
+      {/* ─── CTA ─── */}
+      <section className={s.cta}>
+        <div className={s.wrap}>
+          <h3 className={s.ctaTtl}>جاهزة تبدئين؟ استشارتك الأولى قريبة.</h3>
+          <Link href={SUBSCRIBE_HREF} className={s.ctaBtn}>اشتركي الآن</Link>
         </div>
       </section>
 
