@@ -36,3 +36,12 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/nextjs_patient:develop
             ghcr.io/${{ github.repository_owner }}/nextjs_patient:${{ github.sha }}
+
+      # app.test.labass.sa runs this image as a Dokploy "Docker" application. Dokploy
+      # does not watch GHCR, so the build must call the app's deploy webhook to redeploy.
+      - name: Deploy to testing (Dokploy)
+        if: success()
+        run: |
+          test -n "${{ secrets.DOKPLOY_DEPLOY_URL }}" || { echo "DOKPLOY_DEPLOY_URL secret missing"; exit 1; }
+          curl -fsS --retry 3 --retry-delay 10 -X POST "${{ secrets.DOKPLOY_DEPLOY_URL }}"
+          echo
