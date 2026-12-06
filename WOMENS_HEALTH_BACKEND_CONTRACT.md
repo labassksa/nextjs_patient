@@ -54,25 +54,17 @@ Authorization: Bearer <patient token>
 
 Mirror `POST /consultations/{id}/obesity-survey`. The call is best-effort on the client (errors are logged, flow continues), so the endpoint should be idempotent.
 
-## 4. Appointment + WhatsApp notifications (required for the booking promise)
+## 4. Appointment + WhatsApp notifications — IMPLEMENTED in `backend_labass` (branch `feat/womens-health-appointments`)
 
-The frontend collects a preferred slot (`localStorage.womensHealthAppointment`, ISO with `+03:00`) and includes it in the survey payload. On successful payment (subscription or single):
+Ported from the Rakha booking system. Full description: `backend-1/docs/end-to-end/scheduled-consultations.md`.
 
-1. Create the appointment on the consultation (`scheduledAt`, `durationMin: 30`, `timezone: Asia/Riyadh`).
-2. Send WhatsApp messages through the existing WhatsApp device integration:
-   - **Patient**: confirmation with date/time, doctor name, link to `/chat/{consultationId}`, and a note that the 24-hour reminder will include any incomplete optional sections.
-   - **Doctor (Dr. Sara)**: new booking with patient name, track, slot, the clinical alerts line, and a link to the consultation in the doctor app.
-3. Schedule a reminder 24 hours before the slot to both parties.
-4. On reschedule or cancellation, notify both.
+Frontend ↔ backend:
 
-Suggested endpoint, also usable by the frontend later for a true availability check:
+- `AppointmentPicker` calls `GET /appointments/availability?doctorKey=womensHealth&date=YYYY-MM-DD` and falls back to the local launch schedule when the endpoint is absent.
+- After OTP, the flow calls `POST /appointments { doctorKey, startAt, consultationType }` → PENDING hold; the id is kept in `localStorage.womensHealthAppointmentId` and sent as `appointmentId` on `execute-payment`, `execute-subscription-payment` and the card-details variants. `409 SLOT` sends the patient back to the calendar.
+- The MyFatoorah webhook confirms the hold, assigns the consultation to Dr. Sara, and sends WhatsApp (SMS fallback) + push to the patient and the doctor; reminders go out the day before and an hour before.
 
-```
-GET  /womens-health/availability?date=YYYY-MM-DD   → { "slots": [ { "startAt": "2026-12-09T07:30:00.000Z" } ] }
-POST /womens-health/appointments                    → { consultationId, startAt }  (idempotent per consultation)
-```
-
-Current client-side slot generation (replace with the real availability when the endpoint exists): Saturday–Thursday, 10:00–13:00 and 16:00–21:00 Riyadh time, 30-minute steps, 24-hour minimum lead, 14 days ahead, Friday closed. Constants live in `labass_patient/src/app/womensHealth/_components/AppointmentPicker.tsx`.
+Setup needed on the test backend: run the migration (automatic at boot), create the `womensHealth` bundle (§1), and create the booking profile with Dr. Sara's `DoctorProfile.id` (`PUT /admin/doctor-booking-profiles/womensHealth`, or `WOMENS_HEALTH_DOCTOR_ID` env).
 
 ## 5. Upgrade credit (single → program within 14 days)
 

@@ -1,162 +1,203 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import s from "../flow.module.css";
 
-/* Day strip + time-slot chips, same shape as the Rakha booking wizard, in the
-   Labass theme. Slots are generated client-side from the clinic hours below
-   until the backend exposes availability (see WOMENS_HEALTH_BACKEND_CONTRACT.md). */
+/* Clone of the Rakha booking wizard's "Select time" step (tarakhi
+   src/components/marketplace/booking-wizard.tsx, step 3) in the Labass theme:
+   horizontal day strip starting today, meta line with opening hours,
+   Morning / Afternoon / Evening slot groups, dark fill for the selection,
+   dashed empty states. Slots are generated locally until the backend exposes
+   availability (WOMENS_HEALTH_BACKEND_CONTRACT.md §4); `fetchSlots` is the
+   single place to swap in the API call. */
 
 export const CLINIC_TZ = "Asia/Riyadh";
-const DAYS_AHEAD = 14;
+export const SLOT_MINUTES = 30;
+const DAYS_AHEAD = 21;
 const MIN_LEAD_HOURS = 24;
-const SLOT_MIN = 30;
 const CLOSED_DOW = [5]; // Friday
 const HOURS: [number, number][] = [
-  [10, 13], // morning block
-  [16, 21], // evening block
+  [10, 13],
+  [16, 21],
 ];
+const OPEN_MIN = HOURS[0][0] * 60;
+const CLOSE_MIN = HOURS[HOURS.length - 1][1] * 60;
 
-export interface Slot { iso: string; min: number }
-export interface Day { date: string; dow: number; closed: boolean; d: Date }
+export interface Slot { startAt: string; min: number }
+export interface Day { date: string; dow: number; closed: boolean; d: Date; isToday: boolean; isTomorrow: boolean }
 
 const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: CLINIC_TZ }).format(d);
 const dowOf = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
-
-/** Build an ISO string for a wall-clock time in Riyadh (UTC+3, no DST). */
-const riyadhIso = (date: string, min: number) => {
-  const h = Math.floor(min / 60), m = min % 60;
-  return `${date}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00+03:00`;
-};
+const riyadhIso = (date: string, min: number) =>
+  `${date}T${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}:00+03:00`;
 
 export const buildDays = (now = new Date()): Day[] => {
   const out: Day[] = [];
-  for (let i = 1; i <= DAYS_AHEAD; i++) {
-    const d = new Date(now.getTime() + i * 86400000);
-    const date = ymd(d);
+  for (let i = 0; i < DAYS_AHEAD; i++) {
+    const date = ymd(new Date(now.getTime() + i * 86400000));
     const dow = dowOf(date);
-    out.push({ date, dow, closed: CLOSED_DOW.includes(dow), d: new Date(`${date}T12:00:00+03:00`) });
+    out.push({ date, dow, closed: CLOSED_DOW.includes(dow), d: new Date(`${date}T12:00:00+03:00`), isToday: i === 0, isTomorrow: i === 1 });
   }
   return out;
 };
 
-export const buildSlots = (date: string, now = new Date()): Slot[] => {
+const generateSlots = (date: string, now = new Date()): Slot[] => {
   if (CLOSED_DOW.includes(dowOf(date))) return [];
   const lead = now.getTime() + MIN_LEAD_HOURS * 3600000;
   const out: Slot[] = [];
   for (const [from, to] of HOURS) {
-    for (let min = from * 60; min < to * 60; min += SLOT_MIN) {
-      const iso = riyadhIso(date, min);
-      if (new Date(iso).getTime() < lead) continue;
-      out.push({ iso, min });
+    for (let min = from * 60; min < to * 60; min += SLOT_MINUTES) {
+      const startAt = riyadhIso(date, min);
+      if (new Date(startAt).getTime() < lead) continue;
+      out.push({ startAt, min });
     }
   }
   return out;
 };
 
-const fmtWeekday = new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { weekday: "short", timeZone: CLINIC_TZ });
-const fmtDay = new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { day: "numeric", timeZone: CLINIC_TZ });
-const fmtMonth = new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { month: "long", timeZone: CLINIC_TZ });
-const fmtLong = new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { weekday: "long", day: "numeric", month: "long", timeZone: CLINIC_TZ });
-const fmtTime = new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { hour: "numeric", minute: "2-digit", timeZone: CLINIC_TZ });
+export const DOCTOR_KEY = "womensHealth";
+
+/** Backend availability (port of Rakha's GET /api/availability). Falls back to the
+    local schedule above when the endpoint is not deployed yet. */
+export const fetchSlots = async (date: string): Promise<Slot[]> => {
+  const api = process.env.NEXT_PUBLIC_API_URL;
+  if (api) {
+    try {
+      const r = await fetch(`${api}/appointments/availability?doctorKey=${DOCTOR_KEY}&date=${date}`, { cache: "no-store" });
+      if (r.ok) {
+        const j = (await r.json()) as { slots?: { startAt: string }[] };
+        if (Array.isArray(j.slots)) {
+          return j.slots.map((x) => {
+            const d = new Date(x.startAt);
+            const parts = new Intl.DateTimeFormat("en-GB", { timeZone: CLINIC_TZ, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+            const h = Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
+            const m = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
+            return { startAt: d.toISOString(), min: h * 60 + m };
+          });
+        }
+      }
+    } catch { /* fall through to the local schedule */ }
+  }
+  return new Promise((resolve) => setTimeout(() => resolve(generateSlots(date)), 150));
+};
+
+const AR = "ar-SA-u-ca-gregory";
+const fmtWeekday = new Intl.DateTimeFormat(AR, { weekday: "short", timeZone: CLINIC_TZ });
+const fmtDayNum = new Intl.DateTimeFormat(AR, { day: "numeric", timeZone: CLINIC_TZ });
+const fmtShort = new Intl.DateTimeFormat(AR, { day: "numeric", month: "short", timeZone: CLINIC_TZ });
+const fmtLong = new Intl.DateTimeFormat(AR, { weekday: "long", day: "numeric", month: "long", timeZone: CLINIC_TZ });
+const fmtTime = new Intl.DateTimeFormat(`${AR}-nu-latn`, { hour: "numeric", minute: "2-digit", timeZone: CLINIC_TZ });
+const clock = (min: number) => fmtTime.format(new Date(Date.UTC(2000, 0, 1, Math.floor(min / 60) - 3, min % 60)));
 
 export const formatSlot = (iso: string) => `${fmtLong.format(new Date(iso))} · ${fmtTime.format(new Date(iso))}`;
+export const formatSlotTime = (iso: string) => fmtTime.format(new Date(iso));
+export const dayLabel = (d: Day) => (d.isToday ? "اليوم" : d.isTomorrow ? "غداً" : fmtShort.format(d.d));
 
 export default function AppointmentPicker({
   value,
   onChange,
-  compact = false,
+  durationMin = SLOT_MINUTES,
+  providerLabel = "د. سارة الشهري",
 }: {
   value: string | null;
   onChange: (iso: string | null) => void;
-  compact?: boolean;
+  durationMin?: number;
+  providerLabel?: string;
 }) {
   const days = useMemo(() => buildDays(), []);
-  const firstOpen = days.find((d) => !d.closed)?.date ?? days[0].date;
-  const selectedDate = value ? ymd(new Date(value)) : null;
-  const [pickedDate, setPickedDate] = useState<string | null>(null);
-  const activeDate =
-    (pickedDate && days.some((d) => d.date === pickedDate) ? pickedDate : null) ??
-    (selectedDate && days.some((d) => d.date === selectedDate) ? selectedDate : firstOpen);
-  const slots = useMemo(() => buildSlots(activeDate), [activeDate]);
-  const day = days.find((d) => d.date === activeDate)!;
+  const initial = (value && days.find((d) => d.date === ymd(new Date(value)))?.date) ?? days.find((d) => !d.closed && generateSlots(d.date).length)?.date ?? days[0].date;
+  const [date, setDate] = useState<string>(initial);
+  const [slots, setSlots] = useState<Slot[] | null>(null); // null === loading
+  const day = days.find((d) => d.date === date) ?? days[0];
+
+  useEffect(() => {
+    let cancelled = false;
+    setSlots(null);
+    fetchSlots(date).then((list) => { if (!cancelled) setSlots(list); }).catch(() => { if (!cancelled) setSlots([]); });
+    return () => { cancelled = true; };
+  }, [date]);
 
   const grouped = useMemo(() => {
-    const g: { key: string; label: string; items: Slot[] }[] = [
-      { key: "morning", label: "صباحاً", items: [] },
-      { key: "afternoon", label: "ظهراً", items: [] },
-      { key: "evening", label: "مساءً", items: [] },
-    ];
-    for (const sl of slots) {
+    const g = { morning: [] as Slot[], afternoon: [] as Slot[], evening: [] as Slot[] };
+    for (const sl of slots ?? []) {
       const h = Math.floor(sl.min / 60);
-      (h < 12 ? g[0] : h < 17 ? g[1] : g[2]).items.push(sl);
+      (h < 12 ? g.morning : h < 17 ? g.afternoon : g.evening).push(sl);
     }
-    return g.filter((x) => x.items.length);
+    return g;
   }, [slots]);
+  const groupLabel = { morning: "صباحاً", afternoon: "ظهراً", evening: "مساءً" } as const;
+
+  const chooseDate = (d: string) => {
+    if (d === date) return;
+    setDate(d);
+    if (value) onChange(null);
+  };
 
   return (
-    <div className={`${s.cal} ${compact ? s.calCompact : ""}`}>
-      <div className={s.calMonth}>{fmtMonth.format(day.d)}</div>
-      <div className={s.calDays} role="listbox" aria-label="اختاري اليوم">
+    <div className={s.rk}>
+      <div className={s.rkDays} role="listbox" aria-label="اختاري اليوم">
         {days.map((d) => {
-          const on = d.date === activeDate;
+          const on = d.date === date;
           return (
             <button
               key={d.date}
               type="button"
               role="option"
               aria-selected={on}
-              className={`${s.calDay} ${on ? s.calDayOn : ""} ${d.closed ? s.calDayClosed : ""}`}
-              onClick={() => {
-                setPickedDate(d.date);
-                if (value && ymd(new Date(value)) !== d.date) onChange(null);
-              }}
+              className={`${s.rkDay} ${on ? s.rkDayOn : ""} ${d.closed ? s.rkDayClosed : ""}`}
+              onClick={() => chooseDate(d.date)}
               title={d.closed ? "مغلق" : undefined}
             >
-              <span className={s.calWd}>{fmtWeekday.format(d.d)}</span>
-              <span className={s.calNum}>{fmtDay.format(d.d)}</span>
-              {d.closed && <span className={s.calClosedTag}>مغلق</span>}
+              <span className={s.rkWd}>{fmtWeekday.format(d.d)}</span>
+              <span className={`${s.rkNum} ${d.closed && !on ? s.rkStrike : ""}`}>{fmtDayNum.format(d.d)}</span>
+              {d.closed && <span className={s.rkClosedTag}>مغلق</span>}
             </button>
           );
         })}
       </div>
 
-      <div className={s.calSlots}>
-        {day.closed ? (
-          <div className={s.calEmpty}>
-            <b>العيادة مغلقة يوم الجمعة</b>
-            <span>اختاري يوماً آخر من القائمة.</span>
+      <p className={s.rkMeta}>
+        {dayLabel(day)} · {providerLabel} · {durationMin.toLocaleString("ar-SA")} دقيقة ·{" "}
+        <span className={day.closed ? s.rkMetaClosed : s.rkMetaOpen} dir="auto">
+          {day.closed ? "مغلق" : <>مفتوح <span dir="ltr">{clock(OPEN_MIN)} – {clock(CLOSE_MIN)}</span></>}
+        </span>
+      </p>
+
+      <div className={s.rkBody}>
+        {slots === null ? (
+          <div className={s.rkLoading}><span className={s.rkSpin} /> جاري التحقق من المواعيد…</div>
+        ) : day.closed ? (
+          <div className={s.rkEmpty}>
+            <b>{dayLabel(day)}: العيادة مغلقة</b>
+            <span>اختاري يوماً آخر من القائمة أعلاه.</span>
           </div>
         ) : slots.length === 0 ? (
-          <div className={s.calEmpty}>
-            <b>لا توجد مواعيد متاحة في هذا اليوم</b>
+          <div className={s.rkEmpty}>
+            <b>لا توجد مواعيد متاحة {dayLabel(day)}</b>
             <span>جرّبي يوماً آخر.</span>
           </div>
         ) : (
-          grouped.map((g) => (
-            <div key={g.key} className={s.calGroup}>
-              <div className={s.calGroupLbl}>{g.label}</div>
-              <div className={s.calGrid}>
-                {g.items.map((sl) => {
-                  const on = value === sl.iso;
-                  return (
-                    <button key={sl.iso} type="button" dir="ltr" aria-pressed={on} className={`${s.calSlot} ${on ? s.calSlotOn : ""}`} onClick={() => onChange(sl.iso)}>
-                      {fmtTime.format(new Date(sl.iso))}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))
+          <div className={s.rkGroups}>
+            {(Object.keys(grouped) as (keyof typeof grouped)[]).map((k) =>
+              grouped[k].length ? (
+                <div key={k}>
+                  <h3 className={s.rkGroupTtl}>{groupLabel[k]}</h3>
+                  <div className={s.rkGrid}>
+                    {grouped[k].map((sl) => {
+                      const on = value === sl.startAt;
+                      return (
+                        <button key={sl.startAt} type="button" dir="ltr" aria-pressed={on} className={`${s.rkSlot} ${on ? s.rkSlotOn : ""}`} onClick={() => onChange(sl.startAt)}>
+                          {fmtTime.format(new Date(sl.startAt))}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null,
+            )}
+          </div>
         )}
       </div>
-
-      {value && (
-        <div className={s.calPicked}>
-          <span className={s.calPickedDot} />
-          موعدك: <b>{formatSlot(value)}</b> بتوقيت الرياض
-        </div>
-      )}
     </div>
   );
 }

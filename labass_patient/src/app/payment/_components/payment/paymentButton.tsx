@@ -251,6 +251,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           CallBackUrl: "https://labass.sa/success",
           ErrorUrl: "https://labass.sa/error",
           consultationType,
+          ...(localStorage.getItem("womensHealthAppointmentId") ? { appointmentId: Number(localStorage.getItem("womensHealthAppointmentId")) } : {}),
         },
         {
           headers: { Authorization: `Bearer ${token}` },

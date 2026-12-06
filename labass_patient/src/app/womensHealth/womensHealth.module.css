@@ -134,6 +134,32 @@
 .calCta { display: block; text-align: center; margin-top: 12px; background: var(--rose); color: #fff; padding: 14px; border-radius: 999px; font-weight: 700; text-decoration: none; font-size: 14.5px; }
 .calCtaDim { background: var(--blush); color: var(--roseDeep); pointer-events: none; }
 
+/* EDUCATION (from the clinic proposal) */
+.eduGrid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; margin-bottom: 26px; }
+.eduCol { display: grid; gap: 14px; align-content: start; }
+.eduCard { background: #ffffff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
+.eduTtl { display: block; font-size: 17px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+.eduSub { display: block; font-size: 12.5px; font-weight: 700; color: var(--roseDeep); margin-bottom: 6px; }
+.eduTxt { margin: 0 0 10px; font-size: 14.5px; line-height: 1.8; color: var(--muted); }
+.eduTxt b { color: var(--ink); }
+.eduList { margin: 0 0 10px; padding: 0 18px 0 0; display: grid; gap: 6px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+.eduList b { color: var(--ink); }
+.eduTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.eduNote { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.7; border-top: 1px dashed var(--line); padding-top: 10px; }
+.eduH3 { font-size: 20px; font-weight: 800; color: var(--ink); margin: 0 0 12px; }
+.progGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 30px; }
+.progCard { background: #ffffff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+.progTtl { display: block; font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+.mrsFig { margin: 14px 0 0; background: var(--blushSoft); border-radius: 16px; padding: 14px 16px; }
+.mrsCap { font-size: 12.5px; font-weight: 700; color: var(--roseDeep); margin-bottom: 10px; }
+.mrsBars { display: grid; gap: 8px; }
+.mrsRow { display: grid; grid-template-columns: 110px 1fr 36px; align-items: center; gap: 10px; }
+.mrsLbl { font-size: 13px; color: var(--ink); font-weight: 600; }
+.mrsTrack { display: block; height: 10px; background: #ffffff; border-radius: 999px; overflow: hidden; border: 1px solid var(--blush); }
+.mrsFill { display: block; height: 100%; background: var(--rose); border-radius: 0 999px 999px 0; }
+.mrsVal { font-size: 14px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; text-align: left; }
+.calCard { background: #ffffff; border: 1px solid var(--line); border-radius: 22px; padding: 18px; min-width: 0; }
+
 /* GUIDE */
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .tab { font: inherit; font-size: 14px; font-weight: 700; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: #ffffff; color: var(--ink2); cursor: pointer; }
@@ -166,7 +192,8 @@
 
 @media (prefers-reduced-motion: reduce) { .page, .page * { transition: none !important; } }
 @media (max-width: 960px) {
-  .heroGrid, .doc, .calGrid, .plans, .focusGrid { grid-template-columns: 1fr; }
+  .heroGrid, .doc, .calGrid, .plans, .focusGrid, .eduGrid { grid-template-columns: 1fr; }
+  .progGrid { grid-template-columns: 1fr 1fr; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(2) { border-left: 0; }
   .steps { grid-template-columns: 1fr 1fr; }
@@ -175,7 +202,8 @@
   .heroImgWrap { width: min(100%, 360px); }
 }
 @media (max-width: 560px) {
-  .steps, .conds, .guideGrid { grid-template-columns: 1fr; }
+  .steps, .conds, .guideGrid, .progGrid, .eduTwo { grid-template-columns: 1fr; }
+  .mrsRow { grid-template-columns: 90px 1fr 30px; }
   .navLink { display: none; }
   .statNum { font-size: 22px; }
   .float1 { right: 0; }

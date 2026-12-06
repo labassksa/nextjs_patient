@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import s from "./womensHealth.module.css";
 import AppointmentPicker, { formatSlot } from "./_components/AppointmentPicker";
-import { GUIDE } from "./_data/education";
+import { GUIDE, MRS_EXPLAINER, REPORT_AND_GUIDE, PROGRAM_CONTENTS, WRITTEN_REVIEW_RULES } from "./_data/education";
 import { PROGRAM_MONTHS, PROGRAM_PRICE, PROGRAM_CONSULTATIONS, PROGRAM_MONTHLY_EQUIV, SINGLE_PRICE, SINGLE_MINUTES, UPGRADE_WINDOW_DAYS, UPGRADE_REMAINDER, ar, arPrice } from "./_data/pricing";
 
 const BOOK = "/womensHealth/subscribe";
@@ -259,8 +259,8 @@ export default function WomensHealth() {
               <li>إعادة الجدولة من حسابك</li>
             </ul>
           </div>
-          <div>
-            <AppointmentPicker value={slot} onChange={setSlot} compact />
+          <div className={s.calCard}>
+            <AppointmentPicker value={slot} onChange={setSlot} />
             <Link href={slot ? `${BOOK}?plan=program&slot=${encodeURIComponent(slot)}` : BOOK} className={`${s.calCta} ${slot ? "" : s.calCtaDim}`} aria-disabled={!slot}>
               {slot ? `أكملي الحجز · ${formatSlot(slot)}` : "اختاري اليوم والوقت للمتابعة"}
             </Link>
@@ -268,10 +268,62 @@ export default function WomensHealth() {
         </div>
       </section>
 
-      {/* ─── GUIDE ─── */}
+      {/* ─── FROM THE CLINIC PROPOSAL: MRS, REPORT, PROGRAM CONTENTS ─── */}
       <section id="guide" className={`${s.blk} ${s.blkSoft}`}>
         <div className={s.wrap}>
           <h2 className={s.sh}>الدليل التثقيفي</h2>
+          <p className={s.ss}>من وثيقة د. سارة الشهري: كيف نقيس أعراضك، ماذا تستلمين بعد الاستشارة، وما يشمله البرنامج حسب حالتك.</p>
+
+          <div className={s.eduGrid}>
+            <div className={s.eduCard}>
+              <b className={s.eduTtl}>{MRS_EXPLAINER.title}</b>
+              <p className={s.eduTxt}>{MRS_EXPLAINER.intro}</p>
+              <ul className={s.eduList}>
+                {MRS_EXPLAINER.items.map((it) => <li key={it.domain}><b>{it.domain}:</b> {it.list}</li>)}
+              </ul>
+              <p className={s.eduTxt}>{MRS_EXPLAINER.scoring} <b>التوقيت:</b> {MRS_EXPLAINER.timing}</p>
+              <figure className={s.mrsFig} aria-label="مثال على تقدّم درجة المقياس عبر المتابعات">
+                <figcaption className={s.mrsCap}>مثال من الوثيقة: درجة MRS من {ar(MRS_EXPLAINER.max)}</figcaption>
+                <div className={s.mrsBars} role="img" aria-label={MRS_EXPLAINER.example.map((e) => `${e.label}: ${e.score} من ${MRS_EXPLAINER.max}`).join("، ")}>
+                  {MRS_EXPLAINER.example.map((e) => (
+                    <div key={e.label} className={s.mrsRow}>
+                      <span className={s.mrsLbl}>{e.label}</span>
+                      <span className={s.mrsTrack}><span className={s.mrsFill} style={{ width: `${Math.round((e.score / MRS_EXPLAINER.max) * 100)}%` }} /></span>
+                      <span className={s.mrsVal}>{ar(e.score)}</span>
+                    </div>
+                  ))}
+                </div>
+              </figure>
+              <p className={s.eduNote}>{MRS_EXPLAINER.note}</p>
+            </div>
+
+            <div className={s.eduCol}>
+              <div className={s.eduCard}>
+                <b className={s.eduTtl}>{REPORT_AND_GUIDE.title}</b>
+                <p className={s.eduTxt}>{REPORT_AND_GUIDE.intro}</p>
+                <div className={s.eduTwo}>
+                  <div><small className={s.eduSub}>التقرير (صفحة واحدة)</small><ul className={s.eduList}>{REPORT_AND_GUIDE.report.map((x) => <li key={x}>{x}</li>)}</ul></div>
+                  <div><small className={s.eduSub}>الدليل التثقيفي</small><ul className={s.eduList}>{REPORT_AND_GUIDE.guide.map((x) => <li key={x}>{x}</li>)}</ul></div>
+                </div>
+              </div>
+              <div className={s.eduCard}>
+                <b className={s.eduTtl}>{WRITTEN_REVIEW_RULES.title}</b>
+                <ul className={s.eduList}>{WRITTEN_REVIEW_RULES.items.map((x) => <li key={x}>{x}</li>)}</ul>
+              </div>
+            </div>
+          </div>
+
+          <h3 className={s.eduH3}>ما يشمله البرنامج حسب حالتك</h3>
+          <div className={s.progGrid}>
+            {PROGRAM_CONTENTS.map((p) => (
+              <div key={p.title} className={s.progCard}>
+                <b className={s.progTtl}>{p.title}</b>
+                <ul className={s.eduList}>{p.items.map((x) => <li key={x}>{x}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+
+          <h3 className={s.eduH3}>دليل حسب الحالة</h3>
           <p className={s.ss}>معلومات مبنية على الأدلة، ونصائح عملية، ومتى تطلبين مساعدة. الدليل الكامل حسب حالتك يصلك بعد الاستشارة الأولى، ولا يغني عن الخطة الفردية.</p>
           <div className={s.tabs} role="tablist">
             {GUIDE.map((t) => (

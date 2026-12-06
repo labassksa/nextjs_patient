@@ -117,6 +117,8 @@ const SubscriptionPaymentButton: React.FC<PaymentButtonProps> = ({
           promoCode,
           surveyAnswers,
           ...(referralCode ? { referralCode } : {}),
+          // scheduled consultation hold made in the women's health flow (confirmed by the webhook)
+          ...(localStorage.getItem("womensHealthAppointmentId") ? { appointmentId: Number(localStorage.getItem("womensHealthAppointmentId")) } : {}),
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );

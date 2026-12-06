@@ -140,35 +140,68 @@
 .revMissing { color: var(--roseDeep); font-size: 12.5px; }
 .alerts { background: var(--blushSoft); border: 1px solid var(--blush); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--roseDeep); line-height: 1.7; margin-bottom: 12px; }
 
-/* CALENDAR */
-.cal { background: #ffffff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; min-width: 0; max-width: 100%; }
-.calCompact { padding: 12px; }
-.calMonth { font-size: 13px; font-weight: 800; color: var(--roseDeep); margin-bottom: 10px; }
-.calDays { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
-.calDay { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 0; border-radius: 16px; border: 1px solid var(--line); background: #ffffff; font: inherit; color: var(--ink); cursor: pointer; transition: all 0.15s; }
-.calDay:hover { background: var(--greenTint); }
-.calDayOn { background: var(--ink); color: #EAF3DE; border-color: var(--ink); }
-.calDayClosed { border-style: dashed; color: var(--muted); }
-.calDayOn.calDayClosed { color: #EAF3DE; }
-.calWd { font-size: 11.5px; opacity: 0.85; }
-.calNum { font-size: 19px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.calClosedTag { font-size: 9.5px; font-weight: 700; color: var(--rose); }
-.calDayOn .calClosedTag { color: var(--blush); }
-.calSlots { margin-top: 14px; min-height: 120px; }
-.calGroup { margin-bottom: 12px; }
-.calGroupLbl { font-size: 12.5px; font-weight: 800; color: var(--ink); margin-bottom: 7px; }
-.calGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px; }
-.calSlot { font: inherit; font-size: 13.5px; font-weight: 600; height: 42px; border-radius: 11px; border: 1px solid var(--line); background: #ffffff; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; transition: all 0.15s; }
-.calSlot:hover { border-color: var(--rose); }
-.calSlotOn { background: var(--rose); color: #fff; border-color: var(--rose); }
-.calEmpty { border: 1px dashed var(--line); border-radius: 14px; padding: 22px; text-align: center; display: grid; gap: 4px; }
-.calEmpty b { color: var(--ink); font-size: 14.5px; }
-.calEmpty span { color: var(--muted); font-size: 13px; }
-.calPicked { margin-top: 12px; display: flex; gap: 8px; align-items: center; background: var(--greenSoft); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: var(--ink2); flex-wrap: wrap; }
-.calPicked b { color: var(--ink); }
-.calPickedDot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
-.waNote { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; background: #ffffff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); line-height: 1.65; }
+/* CALENDAR — Rakha "Select time" clone */
+.rk { min-width: 0; max-width: 100%; }
+.rkDays { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -ms-overflow-style: none; }
+.rkDays::-webkit-scrollbar { display: none; }
+.rkDay { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; padding: 10px 0; border-radius: 16px; border: 1px solid var(--line); background: #ffffff; font: inherit; color: var(--ink); cursor: pointer; transition: background-color 0.15s, color 0.15s; line-height: 1.2; }
+.rkDay:hover { background: var(--greenTint); }
+.rkDayOn, .rkDayOn:hover { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+.rkDayClosed { border-style: dashed; color: var(--muted); }
+.rkDayOn.rkDayClosed { color: #ffffff; }
+.rkWd { font-size: 12px; opacity: 0.8; }
+.rkNum { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.rkStrike { text-decoration: line-through; text-decoration-thickness: 1px; }
+.rkClosedTag { margin-top: 2px; font-size: 10px; letter-spacing: 0.02em; opacity: 0.8; }
+.rkMeta { margin: 16px 0 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+.rkMetaOpen { font-weight: 600; color: var(--ink); }
+.rkMetaClosed { font-weight: 600; color: #dc2626; }
+.rkBody { margin-top: 16px; min-height: 160px; }
+.rkLoading { display: flex; align-items: center; gap: 8px; padding: 40px 0; font-size: 14px; color: var(--muted); }
+.rkSpin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--ink); animation: rkSpin 0.8s linear infinite; }
+@keyframes rkSpin { to { transform: rotate(360deg); } }
+.rkEmpty { border: 1px dashed var(--line); border-radius: 16px; padding: 32px; text-align: center; display: grid; gap: 4px; }
+.rkEmpty b { font-weight: 600; color: var(--ink); font-size: 15px; }
+.rkEmpty span { font-size: 14px; color: var(--muted); }
+.rkGroups { display: grid; gap: 24px; }
+.rkGroupTtl { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.rkGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rkSlot { height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #ffffff; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; transition: border-color 0.15s, background-color 0.15s; }
+.rkSlot:hover { border-color: #a3a3a3; }
+.rkSlotOn, .rkSlotOn:hover { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+@media (min-width: 640px) { .rkGrid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 900px) { .rkGrid { grid-template-columns: repeat(5, 1fr); } }
+
+/* APPOINTMENT STEP LAYOUT (picker + sticky summary, like Rakha) */
+.apptWrap { max-width: 1000px; margin: 0 auto; padding: 26px 40px 110px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; align-items: start; animation: fadeIn 0.4s; }
+.apptMain { min-width: 0; }
+.apptH1 { font-size: 30px; font-weight: 700; color: var(--ink); margin: 6px 0 16px; letter-spacing: -0.01em; }
+.sumCard { position: sticky; top: 90px; background: #ffffff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 12px; }
+.sumHead { display: flex; gap: 12px; align-items: center; }
+.sumAvatar { flex: none; width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, var(--blush), var(--greenSoft)); display: grid; place-items: center; font-weight: 800; color: var(--roseDeep); font-size: 20px; }
+.sumName { font-weight: 700; color: var(--ink); font-size: 15px; }
+.sumSub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.sumLine { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--muted); }
+.sumLine b { color: var(--ink); font-weight: 600; }
+.sumIco { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.sumDivider { height: 1px; background: var(--line); }
+.sumItem { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--ink); }
+.sumItem small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.sumTot { display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; color: var(--ink); font-size: 16px; }
+.sumTot b { font-size: 20px; color: var(--roseDeep); }
+.sumBtn { width: 100%; height: 48px; border-radius: 999px; border: 0; background: var(--ink); color: #EAF3DE; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.sumBtn:disabled { background: #e6e6e6; color: #9a9a9a; cursor: not-allowed; }
+.waNote { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; background: #ffffff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); line-height: 1.65; }
 .waIco { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #25D366; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.mobileBar { display: none; }
+@media (max-width: 860px) {
+  .apptWrap { grid-template-columns: 1fr; padding-bottom: 96px; }
+  .sumCard { display: none; }
+  .mobileBar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; background: #ffffff; border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(23,52,4,0.08); }
+  .mobileTot { font-weight: 800; color: var(--ink); font-size: 17px; }
+  .mobileTot small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+  .mobileBar .sumBtn { width: auto; padding: 0 26px; }
+}
 
 /* OTP */
 .otpRow { display: flex; gap: 10px; justify-content: center; margin: 10px 0 18px; direction: ltr; }

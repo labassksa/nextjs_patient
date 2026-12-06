@@ -141,6 +141,7 @@ const CardDetailsContent: React.FC = () => {
                       promoCode,
                       surveyAnswers,
                       referralCode,
+                      ...(localStorage.getItem("womensHealthAppointmentId") ? { appointmentId: Number(localStorage.getItem("womensHealthAppointmentId")) } : {}),
                     },
                     { headers: { Authorization: `Bearer ${token}` } }
                   );
@@ -185,6 +186,7 @@ const CardDetailsContent: React.FC = () => {
                     CallBackUrl: "https://labass.sa/cardDetails/success",
                     ErrorUrl: "https://labass.sa/cardDetails/error",
                     consultationType,
+                    ...(localStorage.getItem("womensHealthAppointmentId") ? { appointmentId: Number(localStorage.getItem("womensHealthAppointmentId")) } : {}),
                   },
                   {
                     headers: { Authorization: `Bearer ${token}` },

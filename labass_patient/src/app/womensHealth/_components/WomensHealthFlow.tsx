@@ -7,7 +7,7 @@ import axios from "axios";
 import { loginPatient } from "@/app/login/_controllers/sendOTP.Controller";
 import { verifyOTPandLogin } from "@/app/otp/_controllers/verifyOTPandLogin";
 import s from "../flow.module.css";
-import AppointmentPicker, { formatSlot } from "./AppointmentPicker";
+import AppointmentPicker, { formatSlot, SLOT_MINUTES, DOCTOR_KEY } from "./AppointmentPicker";
 import {
   Answers, AnswerValue, Question, Section, Track, TRACKS, MRS_ITEMS, MRS_SCALE, MRS_DOMAIN_LABEL, NONE,
   sectionsForTrack, visibleQuestions, isAnswered, sectionComplete, scoreMrs, top3Candidates, clinicalAlerts,
@@ -293,7 +293,46 @@ export default function WomensHealthFlow() {
   };
 
   /* hand off to the existing payment flows */
-  const goToPayment = () => {
+  /** Hold the chosen slot on the backend (PENDING until paid, port of Rakha's booking
+      hold). Returns false when the slot was taken meanwhile; the patient is sent back to
+      the calendar. If the endpoint is not deployed yet the flow continues without a hold. */
+  const holdAppointment = async (): Promise<boolean> => {
+    if (!slot) return true;
+    const t = localStorage.getItem("labass_token");
+    if (!t) return true;
+    try {
+      const { data } = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/appointments`,
+        { doctorKey: DOCTOR_KEY, startAt: slot, consultationType: CONSULTATION_TYPE },
+        { headers: { Authorization: `Bearer ${t}` } }
+      );
+      const id = data?.data?.id;
+      if (id) localStorage.setItem("womensHealthAppointmentId", String(id));
+      return true;
+    } catch (err: any) {
+      const code = err?.response?.data?.code;
+      const status = err?.response?.status;
+      if (status === 409 || code === "SLOT" || code === "EXISTS") {
+        setSlot(null);
+        setApiError(err?.response?.data?.message || "هذا الوقت لم يعد متاحاً، اختاري وقتاً آخر");
+        setStepIndex(steps.findIndex((x) => x.kind === "appointment"));
+        scrollTop();
+        return false;
+      }
+      if (status === 404 && code === "NO_PROFILE") {
+        setApiError(err?.response?.data?.message || "الحجز غير متاح حالياً");
+        return false;
+      }
+      console.warn("[womensHealth] appointment hold skipped:", status, code);
+      return true; // endpoint missing or transient: payment still proceeds, slot travels in surveyAnswers
+    }
+  };
+
+  const goToPayment = async () => {
+    setLoading(true);
+    const held = await holdAppointment();
+    setLoading(false);
+    if (!held) return;
     const survey = buildSurveyAnswers(answers, track, { plan: plan === "program" ? `برنامج صحة المرأة · ${num(PROGRAM_MONTHS)} أشهر` : "استشارة واحدة", appointment: slot ? formatSlot(slot) : null });
     try {
       if (slot) localStorage.setItem("womensHealthAppointment", slot);
@@ -326,7 +365,7 @@ export default function WomensHealthFlow() {
       if (r && r.success) { setToken(localStorage.getItem("labass_token")); go(stepIndex + 1); } else setApiError((r && r.message) || "رمز غير صحيح، حاولي مرة أخرى");
       return;
     }
-    if (step.kind === "pay") { goToPayment(); return; }
+    if (step.kind === "pay") { await goToPayment(); return; }
     go(stepIndex + 1);
   };
 
@@ -348,7 +387,7 @@ export default function WomensHealthFlow() {
   const btnLabel = () => {
     if (step.kind === "phone") return loading ? "جاري الإرسال…" : token ? "متابعة" : "إرسال رمز التحقّق";
     if (step.kind === "otp") return loading ? "جاري التحقّق…" : "تأكيد";
-    if (step.kind === "pay") return "الانتقال للدفع";
+    if (step.kind === "pay") return loading ? "جاري تثبيت الموعد…" : "الانتقال للدفع";
     if (step.kind === "review") return "تأكيد وحجز الموعد";
     if (step.kind === "appointment") return "تأكيد الموعد";
     return "التالي";
@@ -499,19 +538,52 @@ export default function WomensHealthFlow() {
         </div>
       )}
 
-      {/* ───── APPOINTMENT ───── */}
+      {/* ───── APPOINTMENT (Rakha "Select time" layout: picker + sticky summary) ───── */}
       {step.kind === "appointment" && (
-        <div className={s.page}>
-          <div className={s.eyebrow}><span className={s.eyeDot} />موعد الاستشارة الأولى</div>
-          <h2 className={s.ttl}>اختاري موعدك مع د. سارة</h2>
-          <p className={s.sub}>{plan === "program" ? `الاستشارة الأولى ${num(SINGLE_MINUTES)} دقيقة، ثم استشارة كل شهر. ` : `استشارة ${num(SINGLE_MINUTES)} دقيقة. `}المواعيد بتوقيت الرياض.</p>
-          {showMissing && !slot && <div className={s.warn}>اختاري اليوم ثم الوقت للمتابعة.</div>}
-          <AppointmentPicker value={slot} onChange={setSlot} />
-          <div className={s.waNote}>
-            <span className={s.waIco}>✓</span>
-            <span>بعد الدفع يصلك تأكيد الموعد عبر واتساب، وتصل الطبيبة نسخة من الموعد وملخّصك الطبي. وتذكير قبل الموعد بـ{num(24)} ساعة للأقسام الناقصة.</span>
+        <>
+          <div className={s.apptWrap}>
+            <div className={s.apptMain}>
+              <div className={s.eyebrow}><span className={s.eyeDot} />موعد الاستشارة الأولى</div>
+              <h2 className={s.apptH1}>اختاري الوقت</h2>
+              {showMissing && !slot && <div className={s.warn}>اختاري اليوم ثم الوقت للمتابعة.</div>}
+              <AppointmentPicker value={slot} onChange={setSlot} durationMin={SLOT_MINUTES} />
+              <div className={s.waNote}>
+                <span className={s.waIco}>✓</span>
+                <span>بعد الدفع يُثبَّت الموعد ويصلك تأكيد عبر واتساب، وتصل د. سارة نسخة من الموعد وملخّصك الطبي. وتذكير قبل الموعد بيوم وقبله بساعة.</span>
+              </div>
+            </div>
+            <aside className={s.sumCard}>
+              <div className={s.sumHead}>
+                <div className={s.sumAvatar}>س</div>
+                <div>
+                  <div className={s.sumName}>د. سارة الشهري</div>
+                  <div className={s.sumSub}>استشارية الغدد الصمّاء التناسلية وصحة المرأة · عن بُعد</div>
+                </div>
+              </div>
+              <div className={s.sumLine}>
+                <svg className={s.sumIco} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M3 10h18" /></svg>
+                {slot ? <b>{formatSlot(slot)}</b> : <span>لم يُحدَّد الوقت</span>}
+              </div>
+              <div className={s.sumLine}>
+                <svg className={s.sumIco} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>
+                <span>{TRACKS.find((t) => t.key === track)?.title}</span>
+              </div>
+              <div className={s.sumDivider} />
+              <div className={s.sumItem}>
+                <div>{planTitle}<small>{plan === "program" ? `${num(PROGRAM_CONSULTATIONS)} استشارات · الأولى ${num(SLOT_MINUTES)} دقيقة` : `${num(SLOT_MINUTES)} دقيقة`}</small></div>
+                <div>{arPrice(planPrice)} ريال</div>
+              </div>
+              <div className={s.sumDivider} />
+              <div className={s.sumTot}><span>الإجمالي</span><b>{arPrice(planPrice)} ريال</b></div>
+              <button type="button" className={s.sumBtn} disabled={!slot} onClick={next}>متابعة</button>
+              <button type="button" className={s.btnBack} onClick={() => go(stepIndex - 1)}>رجوع</button>
+            </aside>
           </div>
-        </div>
+          <div className={s.mobileBar}>
+            <div className={s.mobileTot}>{arPrice(planPrice)} ريال<small>{slot ? formatSlot(slot) : "لم يُحدَّد الوقت"}</small></div>
+            <button type="button" className={s.sumBtn} disabled={!slot} onClick={next}>متابعة</button>
+          </div>
+        </>
       )}
 
       {/* ───── PHONE ───── */}
@@ -583,6 +655,7 @@ export default function WomensHealthFlow() {
 
       {apiError && <div className={s.err}>{apiError}</div>}
 
+      {step.kind !== "appointment" && (
       <div className={s.actions}>
         <button type="button" className={s.btnNext} onClick={next} disabled={loading || (step.kind === "pay" && !canContinue())}>
           {btnLabel()}<span className={s.btnArr}>←</span>
@@ -597,6 +670,7 @@ export default function WomensHealthFlow() {
           {stepIndex > 0 && step.kind !== "pay" && <button type="button" className={s.btnBack} onClick={() => go(stepIndex - 1)}>رجوع</button>}
         </div>
       </div>
+      )}
     </div>
   );
 }
