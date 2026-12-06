@@ -99,6 +99,13 @@
 .doc { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 40px; align-items: center; }
 .docImgWrap { position: relative; width: min(100%, 400px); margin: 0 auto; }
 .docImg { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 28px; }
+.docCardArt { aspect-ratio: 4 / 5; border-radius: 28px; background: linear-gradient(160deg, #FFF1F6 0%, #F7F5EE 55%, #EAF3DE 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 24px 120px; }
+.docAvatar { width: 96px; height: 96px; border-radius: 50%; background: var(--ink); color: var(--green); display: grid; place-items: center; font-size: 40px; font-weight: 800; margin-bottom: 14px; box-shadow: 0 16px 30px -18px rgba(23,52,4,0.6); }
+.docCardName { font-size: 22px; font-weight: 800; color: var(--ink); }
+.docCardRole { font-size: 13px; color: var(--roseDeep); font-weight: 700; margin-top: 4px; max-width: 26ch; line-height: 1.6; }
+.docCardRows { display: grid; gap: 8px; margin-top: 18px; font-size: 13.5px; color: var(--ink); text-align: right; }
+.docCardRows span { display: flex; align-items: center; gap: 8px; }
+.docCardRows i { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; }
 .chatBubble { position: absolute; bottom: 18px; left: -20px; right: 20px; display: grid; gap: 6px; }
 .chatMsg { background: #ffffff; border-radius: 14px 14px 14px 4px; padding: 9px 12px; font-size: 12.5px; line-height: 1.6; color: var(--ink); box-shadow: 0 10px 24px -12px rgba(23,52,4,0.5); max-width: 86%; }
 .chatMe { background: #DCF8C6; border-radius: 14px 14px 4px 14px; margin-right: auto; }

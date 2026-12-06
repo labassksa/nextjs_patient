@@ -10,7 +10,7 @@ import s from "../flow.module.css";
 import AppointmentPicker, { formatSlot, SLOT_MINUTES, DOCTOR_KEY } from "./AppointmentPicker";
 import {
   Answers, AnswerValue, Question, Section, Track, TRACKS, MRS_ITEMS, MRS_SCALE, MRS_DOMAIN_LABEL, NONE,
-  sectionsForTrack, visibleQuestions, isAnswered, sectionComplete, scoreMrs, top3Candidates, clinicalAlerts,
+  sectionsForTracks, trackTitles, visibleQuestions, isAnswered, sectionComplete, sectionErrors, scoreMrs, top3Candidates, clinicalAlerts,
   buildSurveyAnswers, STORAGE_KEY,
 } from "../_data/survey";
 import {
@@ -32,13 +32,14 @@ type Step =
 
 interface Bundle { id: number; price: number; intervalDays: number }
 
-interface Saved { plan: PlanKey; track: Track | null; answers: Answers; stepIndex: number; slot: string | null; savedAt: number }
+interface Saved { plan: PlanKey; tracks: Track[]; answers: Answers; stepIndex: number; slot: string | null; savedAt: number }
 
 const num = (n: number) => n.toLocaleString("ar-SA");
 
 /* ───────────────────────── question renderer ───────────────────────── */
 
-function QuestionView({ q, index, value, answers, set }: { q: Question; index: number; value: AnswerValue | undefined; answers: Answers; set: (id: string, v: AnswerValue | undefined) => void }) {
+function QuestionView({ q, index, value, answers, set, error }: { q: Question; index: number; value: AnswerValue | undefined; answers: Answers; set: (id: string, v: AnswerValue | undefined) => void; error?: string | null }) {
+  const bad = error ? s.qBad : "";
   const toggle = (opt: string) => {
     const list = Array.isArray(value) ? (value as string[]) : [];
     const exclusive = q.exclusive ?? [];
@@ -50,7 +51,7 @@ function QuestionView({ q, index, value, answers, set }: { q: Question; index: n
   };
 
   return (
-    <div className={s.q}>
+    <div className={`${s.q} ${error ? s.qHasErr : ""}`} id={`q-${q.id}`} aria-invalid={!!error}>
       <div className={s.qLbl}>
         <div className={s.qNum}>{num(index)}</div>
         <div className={s.qTxt}>
@@ -62,28 +63,28 @@ function QuestionView({ q, index, value, answers, set }: { q: Question; index: n
       {q.sensitive && <p className={s.qSens}>نسأل هذا السؤال لأنه يؤثر على اختيار العلاج. إجابتك سرّية ولا يطّلع عليها غير طبيبتك.</p>}
 
       {(q.type === "text") && (
-        <div className={`${s.inp} ${s.inpWide}`}>
+        <div className={`${s.inp} ${s.inpWide} ${bad}`}>
           <input value={(value as string) || ""} placeholder={q.placeholder} aria-label={q.text} onChange={(e) => set(q.id, e.target.value)} />
         </div>
       )}
       {q.type === "num" && (
-        <div className={`${s.inp} ${s.inpNum}`}>
+        <div className={`${s.inp} ${s.inpNum} ${bad}`}>
           <input inputMode="numeric" value={(value as string) || ""} placeholder={q.placeholder} aria-label={q.text} onChange={(e) => set(q.id, e.target.value.replace(/[^\d]/g, "").slice(0, 4))} />
           {q.unit && <span>{q.unit}</span>}
         </div>
       )}
       {q.type === "longtext" && (
-        <textarea className={s.ta} value={(value as string) || ""} placeholder={q.placeholder} aria-label={q.text} onChange={(e) => set(q.id, e.target.value)} />
+        <textarea className={`${s.ta} ${bad}`} value={(value as string) || ""} placeholder={q.placeholder} aria-label={q.text} onChange={(e) => set(q.id, e.target.value)} />
       )}
       {q.type === "single" && (
-        <div className={s.opts}>
+        <div className={`${s.opts} ${bad}`}>
           {q.options!.map((o) => (
             <button key={o} type="button" className={`${s.opt} ${value === o ? s.optOn : ""}`} aria-pressed={value === o} onClick={() => set(q.id, value === o ? undefined : o)}>{o}</button>
           ))}
         </div>
       )}
       {q.type === "multi" && (
-        <div className={s.cbs}>
+        <div className={`${s.cbs} ${bad}`}>
           {q.options!.map((o) => {
             const list = Array.isArray(value) ? (value as string[]) : [];
             const on = list.includes(o);
@@ -108,6 +109,7 @@ function QuestionView({ q, index, value, answers, set }: { q: Question; index: n
       )}
       {q.type === "mrs" && <MrsView value={value} set={(v) => set(q.id, v)} />}
       {q.type === "top3" && <Top3View answers={answers} value={value} max={q.max ?? 3} set={(v) => set(q.id, v)} />}
+      {error && <p className={s.qErr} role="alert">{error}</p>}
     </div>
   );
 }
@@ -181,7 +183,7 @@ export default function WomensHealthFlow() {
   const params = useSearchParams();
 
   const [plan, setPlan] = useState<PlanKey>("program");
-  const [track, setTrack] = useState<Track | null>(null);
+  const [tracks, setTracks] = useState<Track[]>([]);
   const [answers, setAnswers] = useState<Answers>({});
   const [slot, setSlot] = useState<string | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
@@ -206,7 +208,7 @@ export default function WomensHealthFlow() {
       if (raw) {
         const sv: Saved = JSON.parse(raw);
         if (sv && sv.answers && Date.now() - sv.savedAt < 14 * 86400000) {
-          setPlan(sv.plan); setTrack(sv.track); setAnswers(sv.answers); setSlot(sv.slot ?? null);
+          setPlan(sv.plan); setTracks(Array.isArray(sv.tracks) ? sv.tracks : []); setAnswers(sv.answers); setSlot(sv.slot ?? null);
           setStepIndex(Math.max(0, sv.stepIndex || 0));
           setRestored(true);
         }
@@ -216,7 +218,10 @@ export default function WomensHealthFlow() {
     const p = params.get("plan");
     if (p === "single" || p === "program") setPlan(p);
     const t = params.get("track");
-    if (t === "pcos" || t === "menopause" || t === "hormonal") setTrack(t);
+    if (t) {
+      const wanted = t.split(",").filter((x): x is Track => x === "pcos" || x === "menopause" || x === "hormonal");
+      if (wanted.length) setTracks(wanted);
+    }
     const sl = params.get("slot");
     if (sl && !Number.isNaN(new Date(sl).getTime())) setSlot(sl);
     setHydrated(true);
@@ -236,16 +241,16 @@ export default function WomensHealthFlow() {
       .finally(() => setBundleChecked(true));
   }, []);
 
-  /* steps depend on the track */
+  /* steps depend on the chosen tracks */
   const steps: Step[] = useMemo(() => {
-    const secs = sectionsForTrack(track);
+    const secs = sectionsForTracks(tracks);
     const ordered = [...secs.filter((x) => x.layer !== "extra"), ...secs.filter((x) => x.layer === "extra")];
     return [
       { kind: "plan" }, { kind: "track" },
       ...ordered.map((section) => ({ kind: "section" as const, section })),
       { kind: "review" }, { kind: "appointment" }, { kind: "phone" }, { kind: "otp" }, { kind: "pay" },
     ];
-  }, [track]);
+  }, [tracks]);
 
   const step = steps[Math.min(stepIndex, steps.length - 1)];
 
@@ -253,10 +258,10 @@ export default function WomensHealthFlow() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      const sv: Saved = { plan, track, answers, stepIndex, slot, savedAt: Date.now() };
+      const sv: Saved = { plan, tracks, answers, stepIndex, slot, savedAt: Date.now() };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(sv));
     } catch { /* ignore */ }
-  }, [plan, track, answers, stepIndex, slot, hydrated]);
+  }, [plan, tracks, answers, stepIndex, slot, hydrated]);
 
   /* OTP resend timer */
   useEffect(() => {
@@ -282,8 +287,8 @@ export default function WomensHealthFlow() {
   const canContinue = (): boolean => {
     switch (step.kind) {
       case "plan": return true;
-      case "track": return !!track;
-      case "section": return step.section.layer === "extra" ? true : sectionComplete(step.section, answers);
+      case "track": return tracks.length > 0;
+      case "section": return sectionComplete(step.section, answers);
       case "review": return coreMissing.length === 0;
       case "appointment": return !!slot;
       case "phone": return /^5\d{8}$/.test(phone.replace(/\s/g, ""));
@@ -333,7 +338,7 @@ export default function WomensHealthFlow() {
     const held = await holdAppointment();
     setLoading(false);
     if (!held) return;
-    const survey = buildSurveyAnswers(answers, track, { plan: plan === "program" ? `برنامج صحة المرأة · ${num(PROGRAM_MONTHS)} أشهر` : "استشارة واحدة", appointment: slot ? formatSlot(slot) : null });
+    const survey = buildSurveyAnswers(answers, tracks, { plan: plan === "program" ? `برنامج صحة المرأة · ${num(PROGRAM_MONTHS)} أشهر` : "استشارة واحدة", appointment: slot ? formatSlot(slot) : null });
     try {
       if (slot) localStorage.setItem("womensHealthAppointment", slot);
       localStorage.removeItem(STORAGE_KEY);
@@ -349,7 +354,19 @@ export default function WomensHealthFlow() {
 
   const next = async () => {
     setApiError(null);
-    if (!canContinue()) { setShowMissing(true); return; }
+    if (!canContinue()) {
+      setShowMissing(true);
+      if (step.kind === "section") {
+        const errs = sectionErrors(step.section, answers);
+        const first = visibleQuestions(step.section, answers).find((q) => errs[q.id]);
+        setTimeout(() => {
+          const el = first ? document.getElementById(`q-${first.id}`) : null;
+          el?.scrollIntoView({ behavior: "smooth", block: "center" });
+          (el?.querySelector("input, textarea, button") as HTMLElement | null)?.focus?.();
+        }, 50);
+      }
+      return;
+    }
     if (step.kind === "phone") {
       if (token) { go(steps.findIndex((x) => x.kind === "pay")); return; }
       setLoading(true);
@@ -462,15 +479,20 @@ export default function WomensHealthFlow() {
         <div className={s.page}>
           <div className={s.eyebrow}><span className={s.eyeDot} />المسار السريري</div>
           <h2 className={s.ttl}>ما الأقرب لحالتك؟</h2>
-          <p className={s.sub}>اختاري مساراً واحداً. الأسئلة التخصصية تُضاف حسب اختيارك، والطبيبة تقدر تعدّله بعد التقييم.</p>
-          <div className={s.tracks} role="radiogroup">
-            {TRACKS.map((t, i) => (
-              <button key={t.key} type="button" role="radio" aria-checked={track === t.key} className={`${s.track} ${track === t.key ? s.trackOn : ""}`} onClick={() => { setTrack(t.key); }}>
-                <span className={s.trackIco}>{num(i + 1)}</span>
-                <span><b className={s.trackTtl}>{t.title}</b><span className={s.trackSub}>{t.sub}</span></span>
-              </button>
-            ))}
+          <p className={s.sub}>اختاري مساراً أو أكثر. الأسئلة التخصصية تُضاف حسب اختيارك، والطبيبة تقدر تعدّله بعد التقييم.</p>
+          {showMissing && tracks.length === 0 && <div className={s.warn}>اختاري مساراً واحداً على الأقل للمتابعة.</div>}
+          <div className={s.tracks} role="group" aria-label="المسارات">
+            {TRACKS.map((t) => {
+              const on = tracks.includes(t.key);
+              return (
+                <button key={t.key} type="button" role="checkbox" aria-checked={on} className={`${s.track} ${on ? s.trackOn : ""}`} onClick={() => setTracks(on ? tracks.filter((x) => x !== t.key) : [...tracks, t.key])}>
+                  <span className={`${s.trackIco} ${s.trackCheck}`}>{on ? "✓" : ""}</span>
+                  <span><b className={s.trackTtl}>{t.title}</b><span className={s.trackSub}>{t.sub}</span></span>
+                </button>
+              );
+            })}
           </div>
+          <p className={s.hint}>{tracks.length ? `اخترتِ: ${trackTitles(tracks)}` : "يمكن اختيار أكثر من مسار، مثل تكيّس المبايض مع الاستعداد للحمل."}</p>
         </div>
       )}
 
@@ -478,6 +500,7 @@ export default function WomensHealthFlow() {
       {step.kind === "section" && (() => {
         const sec = step.section;
         const qs = visibleQuestions(sec, answers);
+        const errs = sectionErrors(sec, answers);
         const extra = sec.layer === "extra";
         const secIdx = steps.filter((x) => x.kind === "section" && x.section.layer === sec.layer).findIndex((x) => x.kind === "section" && x.section.id === sec.id);
         return (
@@ -486,8 +509,8 @@ export default function WomensHealthFlow() {
             <h2 className={s.ttl}>{sec.title}</h2>
             {sec.sub && <p className={s.sub}>{sec.sub}</p>}
             {extra && secIdx === 0 && <div className={`${s.intro} ${s.introRose}`}>الجزء الأساسي اكتمل. هذه الأقسام اختيارية وتساعد الطبيبة أكثر، وتقدرين تتجاوزينها الآن وتكملينها قبل الموعد من نفس الرابط.</div>}
-            {showMissing && !extra && !sectionComplete(sec, answers) && <div className={s.warn}>أكملي الأسئلة الإلزامية في هذا القسم للمتابعة.</div>}
-            {qs.map((q, i) => <QuestionView key={q.id} q={q} index={i + 1} value={answers[q.id]} answers={answers} set={set} />)}
+            {showMissing && Object.keys(errs).length > 0 && <div className={s.warn}>{extra ? "صحّحي القيم المميّزة بالأحمر أو اتركيها فارغة." : `بقي ${num(Object.keys(errs).length)} من الأسئلة المطلوبة في هذا القسم.`}</div>}
+            {qs.map((q, i) => <QuestionView key={q.id} q={q} index={i + 1} value={answers[q.id]} answers={answers} set={set} error={showMissing ? errs[q.id] ?? null : null} />)}
           </div>
         );
       })()}
@@ -506,7 +529,7 @@ export default function WomensHealthFlow() {
             <div className={s.revSec}>
               <div className={s.revHead}><b>الباقة والمسار</b><button type="button" className={s.revEdit} onClick={() => go(0)}>تعديل</button></div>
               <div className={s.revRow}><span>الباقة</span><b>{planTitle} · {arPrice(planPrice)} ريال</b></div>
-              <div className={s.revRow}><span>المسار</span><b>{TRACKS.find((t) => t.key === track)?.title}</b></div>
+              <div className={s.revRow}><span>المسار</span><b>{trackTitles(tracks)}</b></div>
             </div>
             {steps.map((x, i) => {
               if (x.kind !== "section") return null;
@@ -566,7 +589,7 @@ export default function WomensHealthFlow() {
               </div>
               <div className={s.sumLine}>
                 <svg className={s.sumIco} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>
-                <span>{TRACKS.find((t) => t.key === track)?.title}</span>
+                <span>{trackTitles(tracks)}</span>
               </div>
               <div className={s.sumDivider} />
               <div className={s.sumItem}>
@@ -594,7 +617,7 @@ export default function WomensHealthFlow() {
           <p className={s.sub}>{token ? "أنتِ مسجّلة دخول. راجعي الملخّص ثم انتقلي للدفع." : "نرسل لك رمز تحقّق، ثم تنتقلين للدفع. نفس الرقم يستقبل تأكيد الموعد عبر واتساب."}</p>
           <div className={s.sum}>
             <div className={s.sumRow}><span>الباقة</span><b>{planTitle}</b></div>
-            <div className={s.sumRow}><span>المسار</span><b>{TRACKS.find((t) => t.key === track)?.title}</b></div>
+            <div className={s.sumRow}><span>المسار</span><b>{trackTitles(tracks)}</b></div>
             {slot && <div className={s.sumRow}><span>الموعد</span><b>{formatSlot(slot)}</b></div>}
             <div className={`${s.sumRow} ${s.sumTotal}`}><span>الإجمالي</span><b>{arPrice(planPrice)} ريال</b></div>
           </div>

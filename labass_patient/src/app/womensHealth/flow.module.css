@@ -66,6 +66,8 @@
 .trackOn { border: 2px solid var(--ink); padding: 15px 17px; background: #fdfff8; }
 .trackIco { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--blush); color: var(--roseDeep); font-weight: 800; font-size: 16px; }
 .trackOn .trackIco { background: var(--ink); color: var(--green); }
+.trackCheck { border: 1.5px solid rgba(23,52,4,0.2); background: #ffffff; border-radius: 10px; }
+.trackOn .trackCheck { border-color: var(--ink); }
 .trackTtl { display: block; font-size: 16px; font-weight: 800; color: var(--ink); }
 .trackSub { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 2px; }
 
@@ -127,6 +129,11 @@
 .chipOn { background: var(--rose); border-color: var(--rose); color: #fff; font-weight: 700; }
 .chipRank { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #fff; color: var(--rose); font-size: 11px; font-weight: 800; margin-left: 6px; }
 .hint { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.6; }
+.qErr { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: #b42318; display: flex; align-items: center; gap: 6px; }
+.qErr::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #fdeaea; color: #b42318; font-size: 11px; }
+.qHasErr .qNum { background: #b42318; color: #fff; }
+.inp.qBad, .ta.qBad { border-color: #d92d20; box-shadow: 0 0 0 3px rgba(217,45,32,0.12); }
+.opts.qBad, .cbs.qBad { outline: 1.5px dashed rgba(217,45,32,0.6); outline-offset: 6px; border-radius: 12px; }
 
 /* REVIEW */
 .rev { display: grid; gap: 10px; }

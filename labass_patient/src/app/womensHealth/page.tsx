@@ -184,7 +184,16 @@ export default function WomensHealth() {
       <section className={s.blk}>
         <div className={`${s.wrap} ${s.doc}`}>
           <div className={s.docImgWrap}>
-            <Image src="/images/womensHealth/doctor.jpg" alt="طبيبة" width={520} height={660} className={s.docImg} />
+            <div className={s.docCardArt} aria-hidden="true">
+              <div className={s.docAvatar}>س</div>
+              <b className={s.docCardName}>د. سارة الشهري</b>
+              <span className={s.docCardRole}>استشارية الغدد الصمّاء التناسلية وصحة المرأة</span>
+              <div className={s.docCardRows}>
+                <span><i />استشارة كل شهر</span>
+                <span><i />محادثة مباشرة بين المواعيد</span>
+                <span><i />تقرير حالتك بعد الزيارة الأولى</span>
+              </div>
+            </div>
             <div className={s.chatBubble}>
               <div className={s.chatMsg}>د. سارة، الهبّات قلّت كثير بعد تعديل الجرعة، بس النوم لسا متقطّع.</div>
               <div className={`${s.chatMsg} ${s.chatMe}`}>ممتاز. نكمل على نفس الجرعة، وبنراجع النوم في موعد الشهر الجاي. أرسلي لي تحليل الغدة لما يجهز.</div>
@@ -235,7 +244,7 @@ export default function WomensHealth() {
               <ul className={s.features}>
                 <li>تقييم طبّي كامل قبل الموعد</li>
                 <li>تقرير حالتك ودليلك التثقيفي</li>
-                <li>خطة علاجية مختصرة وموعد المتابعة المقترح</li>
+                <li>خطة علاجية مختصرة</li>
                 <li>وصفة إلكترونية عند الحاجة</li>
               </ul>
               <Link href={`${BOOK}?plan=single`} className={`${s.planCta} ${s.planCtaGhost}`}>احجزي استشارة</Link>

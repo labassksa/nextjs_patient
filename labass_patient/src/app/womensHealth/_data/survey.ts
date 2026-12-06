@@ -118,10 +118,10 @@ export const SECTIONS: Section[] = [
     sub: "تساعد الطبيبة تفهم المرحلة اللي تمرّين فيها قبل الموعد.",
     questions: [
       { id: "name", type: "text", text: "ما اسمك؟", en: "Name", placeholder: "الاسم الكامل" },
-      { id: "age", type: "num", text: "كم عمرك؟", en: "Age", unit: "سنة" },
+      { id: "age", type: "num", min: 12, maxVal: 90, text: "كم عمرك؟", en: "Age", unit: "سنة" },
       { id: "city", type: "single", text: "أين تسكنين؟", en: "Region / city", options: ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "المنطقة الشرقية", "القصيم", "عسير", "أخرى"] },
-      { id: "height", type: "num", text: "ما طولك؟", en: "Height (cm)", unit: "سم" },
-      { id: "weight", type: "num", text: "ما وزنك الحالي؟", en: "Weight (kg)", unit: "كجم" },
+      { id: "height", type: "num", min: 120, maxVal: 220, text: "ما طولك؟", en: "Height (cm)", unit: "سم" },
+      { id: "weight", type: "num", min: 30, maxVal: 250, text: "ما وزنك الحالي؟", en: "Weight (kg)", unit: "كجم" },
       { id: "marital", type: "single", text: "الحالة الاجتماعية", en: "Marital status", optional: true, options: ["متزوجة", "غير متزوجة", "أفضّل عدم الإجابة"] },
       { id: "goal", type: "longtext", text: "ما سبب الحجز، وما الذي تتمنّين الوصول له من الزيارة؟", en: "Reason for booking and goal of visit", placeholder: "مثال: أعراض تزعجني من سنة، أبغى أفهم إذا هذا انقطاع طمث وإذا العلاج يناسبني" },
     ],
@@ -134,7 +134,7 @@ export const SECTIONS: Section[] = [
       { id: "cond_other", type: "text", text: "اذكري الحالة الأخرى", en: "Other condition", showIf: (a) => has(a, "conditions", "أخرى") },
       { id: "migraine_aura", type: "single", text: "هل يسبق الصداع النصفي اضطراب في الرؤية أو ومضات ضوء (أورا)؟", en: "Migraine with aura", options: [...YES_NO, "غير متأكدة"], showIf: (a) => has(a, "conditions", "الصداع النصفي") },
       { id: "tumor_type", type: "text", text: "ما نوع الورم؟", en: "Tumor type", showIf: (a) => has(a, "conditions", "الأورام") },
-      { id: "tumor_age", type: "num", text: "كم كان عمرك عند التشخيص؟", en: "Age at tumor diagnosis", unit: "سنة", showIf: (a) => has(a, "conditions", "الأورام") },
+      { id: "tumor_age", type: "num", min: 0, maxVal: 90, text: "كم كان عمرك عند التشخيص؟", en: "Age at tumor diagnosis", unit: "سنة", showIf: (a) => has(a, "conditions", "الأورام") },
       { id: "tumor_tx", type: "text", text: "ما العلاج الذي تلقّيتِه؟", en: "Tumor treatment", placeholder: "جراحة، إشعاع، هرموني، كيماوي…", showIf: (a) => has(a, "conditions", "الأورام") },
     ],
   },
@@ -152,15 +152,15 @@ export const SECTIONS: Section[] = [
   {
     id: "cycle", layer: "core", label: "الدورة والإنجاب", title: "الدورة والتاريخ الإنجابي",
     questions: [
-      { id: "menarche", type: "num", text: "في أي عمر بدأت دورتك؟", en: "Age at menarche", unit: "سنة" },
+      { id: "menarche", type: "num", min: 8, maxVal: 20, text: "في أي عمر بدأت دورتك؟", en: "Age at menarche", unit: "سنة" },
       { id: "lmp", type: "single", text: "متى كانت آخر دورة؟", en: "Last menstrual period", options: ["خلال الشهر الماضي", "من ١–٣ أشهر", "من ٣–١٢ شهر", "من أكثر من سنة"] },
       { id: "regular", type: "single", text: "كيف تصفين دورتك؟", en: "Cycle pattern", options: ["منتظمة", "غير منتظمة", "منقطعة"] },
-      { id: "stop_age", type: "num", text: "في أي عمر انقطعت الدورة؟", en: "Age at menopause", unit: "سنة", showIf: (a) => a.regular === "منقطعة" || a.lmp === "من أكثر من سنة" },
+      { id: "stop_age", type: "num", min: 25, maxVal: 65, text: "في أي عمر انقطعت الدورة؟", en: "Age at menopause", unit: "سنة", showIf: (a) => a.regular === "منقطعة" || a.lmp === "من أكثر من سنة" },
       { id: "flow", type: "single", text: "كيف غزارة الدورة؟", en: "Menstrual flow", options: ["خفيفة", "متوسطة", "غزيرة", NA] },
       { id: "pmb", type: "single", text: "هل حدث نزيف بعد انقطاع الدورة لمدة ١٢ شهراً؟", en: "Postmenopausal bleeding", note: "مهم جداً للطبيبة", options: YES_NO, showIf: (a) => a.lmp === "من أكثر من سنة" || a.regular === "منقطعة" },
-      { id: "preg", type: "num", text: "عدد مرات الحمل", en: "Pregnancies", unit: "مرة" },
-      { id: "births", type: "num", text: "عدد الولادات", en: "Births", unit: "ولادة" },
-      { id: "misc", type: "num", text: "عدد حالات الإجهاض", en: "Miscarriages", unit: "مرة" },
+      { id: "preg", type: "num", min: 0, maxVal: 20, text: "عدد مرات الحمل", en: "Pregnancies", unit: "مرة" },
+      { id: "births", type: "num", min: 0, maxVal: 20, text: "عدد الولادات", en: "Births", unit: "ولادة" },
+      { id: "misc", type: "num", min: 0, maxVal: 20, text: "عدد حالات الإجهاض", en: "Miscarriages", unit: "مرة" },
       { id: "preg_cx", type: "multi", text: "هل حدث خلال الحمل؟", en: "Pregnancy complications", options: ["سكري الحمل", "ضغط الحمل", NONE], exclusive: [NONE] },
       { id: "contra", type: "single", text: "هل تستخدمين وسيلة لمنع الحمل؟", en: "Contraception", options: ["لا", "حبوب", "لولب", "حقن أو غرسة", "أخرى"] },
       { id: "preg_now", type: "single", text: "هل هناك احتمال أن تكوني حاملاً الآن؟", en: "Possible current pregnancy", options: ["نعم", "لا", NA] },
@@ -204,9 +204,9 @@ export const SECTIONS: Section[] = [
     id: "horm", layer: "track", tracks: ["hormonal"], label: "الأعراض", title: "ما الذي تودّين مناقشته؟",
     questions: [
       { id: "h_reason", type: "multi", text: "سبب الحجز", en: "Reason for booking (hormonal track)", note: "يمكن اختيار أكثر من واحد", options: ["اضطراب أو انقطاع الدورة", "غزارة النزيف", "أعراض ما قبل الدورة", "زيادة الشعر أو حب الشباب أو تساقط الشعر", "إفراز الحليب", "تغيّر الوزن", "أعراض الغدة الدرقية", "قصور المبيض المبكر", "الاستعداد للحمل", "أخرى"] },
-      { id: "h_len", type: "num", text: "كم يوماً بين كل دورة والتي بعدها؟", en: "Cycle length (days)", unit: "يوم", optional: true },
-      { id: "h_dur", type: "num", text: "كم يوماً تستمر الدورة؟", en: "Period duration (days)", unit: "يوم", optional: true },
-      { id: "h_count", type: "num", text: "كم دورة جاءتك في آخر ١٢ شهراً؟", en: "Cycles in last 12 months", unit: "دورة" },
+      { id: "h_len", type: "num", min: 10, maxVal: 120, text: "كم يوماً بين كل دورة والتي بعدها؟", en: "Cycle length (days)", unit: "يوم", optional: true },
+      { id: "h_dur", type: "num", min: 1, maxVal: 20, text: "كم يوماً تستمر الدورة؟", en: "Period duration (days)", unit: "يوم", optional: true },
+      { id: "h_count", type: "num", min: 0, maxVal: 24, text: "كم دورة جاءتك في آخر ١٢ شهراً؟", en: "Cycles in last 12 months", unit: "دورة" },
       { id: "h_imb", type: "single", text: "هل يحدث نزيف بين الدورات أو بعد العلاقة؟", en: "Intermenstrual / postcoital bleeding", options: YES_NO },
       { id: "h_pain", type: "scale", text: "شدّة الألم مع الدورة", en: "Period pain (0–10)", min: 0, maxVal: 10, minLabel: "لا ألم", maxLabel: "أشدّ ألم" },
       { id: "h_pms", type: "single", text: "متى تبدأ أعراض ما قبل الدورة ومتى تختفي؟", en: "PMS timing", options: ["أسبوع قبل الدورة وتختفي مع بدايتها", "أيام قليلة قبل الدورة", "تستمر طوال الشهر"], showIf: (a) => has(a, "h_reason", "أعراض ما قبل الدورة") },
@@ -215,7 +215,7 @@ export const SECTIONS: Section[] = [
       { id: "h_sev", type: "single", text: "كيف تأثّر الأعراض على يومك؟", en: "Symptom severity", options: ["خفيف", "متوسط", "شديد"] },
       { id: "h_top3", type: "longtext", text: "ما أكثر ٣ أعراض تزعجك؟", en: "Top 3 bothersome symptoms", placeholder: "اكتبيها بالترتيب" },
       { id: "h_fert", type: "single", text: "هل ترغبين بالحمل؟", en: "Reproductive goal", options: ["الآن", "مستقبلاً", "لا"] },
-      { id: "h_try", type: "num", text: "منذ متى تحاولين الحمل؟", en: "Months trying to conceive", unit: "شهر", showIf: (a) => a.h_fert === "الآن" },
+      { id: "h_try", type: "num", min: 0, maxVal: 240, text: "منذ متى تحاولين الحمل؟", en: "Months trying to conceive", unit: "شهر", showIf: (a) => a.h_fert === "الآن" },
       { id: "h_tx", type: "text", text: "هل جرّبتِ علاجات سابقة للخصوبة؟", en: "Previous fertility treatments", optional: true, showIf: (a) => a.h_fert === "الآن" },
     ],
   },
@@ -227,7 +227,7 @@ export const SECTIONS: Section[] = [
       { id: "p_dx", type: "single", text: "هل تم تشخيصك بتكيّس المبايض من قبل؟", en: "Prior PCOS diagnosis", options: ["نعم", "لا، أشك فيه فقط"] },
       { id: "p_dx_when", type: "text", text: "متى، وعلى أي أساس (أعراض، أشعة، تحاليل)؟", en: "PCOS diagnosis basis", showIf: (a) => a.p_dx === "نعم" },
       { id: "p_tests", type: "single", text: "هل لديك أشعة أو تحاليل سابقة؟", en: "Prior imaging / labs", options: ["نعم", "لا"] },
-      { id: "p_count", type: "num", text: "كم دورة جاءتك في آخر ١٢ شهراً؟", en: "Cycles in last 12 months", unit: "دورة" },
+      { id: "p_count", type: "num", min: 0, maxVal: 24, text: "كم دورة جاءتك في آخر ١٢ شهراً؟", en: "Cycles in last 12 months", unit: "دورة" },
       { id: "p_gap", type: "single", text: "ما أطول فترة انقطاع للدورة؟", en: "Longest gap between periods", options: ["أقل من ٣ أشهر", "٣–٦ أشهر", "أكثر من ٦ أشهر"] },
       { id: "p_bleed", type: "single", text: "هل يحدث نزيف غير معتاد؟", en: "Abnormal bleeding", options: YES_NO },
       { id: "p_ocp", type: "single", text: "هل تستخدمين موانع حمل أو بروجستيرون حالياً؟", en: "Current OCP / progesterone", options: YES_NO },
@@ -243,7 +243,7 @@ export const SECTIONS: Section[] = [
       { id: "p_voice", type: "single", text: "هل لاحظتِ تغيّراً في الصوت (خشونة)؟", en: "Voice change", options: YES_NO },
       { id: "p_andro_tx", type: "text", text: "ما العلاجات السابقة لهذه الأعراض؟", en: "Previous androgen symptom treatments", optional: true },
       { id: "p_wt", type: "single", text: "كيف تغيّر وزنك في آخر سنة؟", en: "Weight change (last year)", options: ["ثابت", "زاد", "نقص"] },
-      { id: "p_waist", type: "num", text: "محيط الخصر إن كان معروفاً", en: "Waist circumference (cm)", unit: "سم", optional: true },
+      { id: "p_waist", type: "num", min: 40, maxVal: 200, text: "محيط الخصر إن كان معروفاً", en: "Waist circumference (cm)", unit: "سم", optional: true },
       { id: "p_meta", type: "multi", text: "هل تم تشخيصك بأي من التالي؟", en: "Metabolic history", options: ["السكري", "ما قبل السكري", "سكري الحمل", "ارتفاع الضغط", "ارتفاع الدهون", NONE], exclusive: [NONE] },
       { id: "p_fam_dm", type: "single", text: "هل يوجد سكري في العائلة؟", en: "Family history of diabetes", options: YES_NO },
     ],
@@ -300,8 +300,11 @@ export const SECTIONS: Section[] = [
 
 /* ── helpers ── */
 
-export const sectionsForTrack = (track: Track | null) =>
-  SECTIONS.filter((s) => !s.tracks || (track ? s.tracks.includes(track) : false));
+/** Sections for the chosen tracks (one or more). Shared sections always; track sections when any chosen track matches. */
+export const sectionsForTracks = (tracks: Track[]) =>
+  SECTIONS.filter((s) => !s.tracks || s.tracks.some((t) => tracks.includes(t)));
+
+export const trackTitles = (tracks: Track[]) => TRACKS.filter((t) => tracks.includes(t.key)).map((t) => t.title).join("، ");
 
 export const visibleQuestions = (section: Section, a: Answers) =>
   section.questions.filter((q) => !q.showIf || q.showIf(a));
@@ -314,8 +317,45 @@ export const isAnswered = (q: Question, a: Answers): boolean => {
   return String(v).trim().length > 0;
 };
 
+const arNum = (n: number) => n.toLocaleString("ar-SA");
+
+/** Field-level validation. Returns the Arabic error to show under the question, or null. */
+export const validateQuestion = (q: Question, a: Answers): string | null => {
+  const v = a[q.id];
+  const answered = isAnswered(q, a);
+  if (!answered) {
+    if (q.optional) return null;
+    if (q.type === "mrs") {
+      const done = v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).length : 0;
+      return done ? `بقي ${arNum(MRS_ITEMS.length - done)} من ${arNum(MRS_ITEMS.length)} بنود بدون تقييم` : "قيّمي كل الأعراض من ٠ إلى ٤";
+    }
+    if (q.type === "top3") return "اختاري عرضاً واحداً على الأقل";
+    if (q.type === "multi") return "اختاري خياراً واحداً على الأقل";
+    if (q.type === "single" || q.type === "scale") return "اختاري إجابة";
+    return "هذا السؤال مطلوب";
+  }
+  if (q.type === "num") {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return "أدخلي رقماً";
+    if (q.min !== undefined && n < q.min) return `القيمة أقل من المتوقع، أدخلي رقماً بين ${arNum(q.min)} و${arNum(q.maxVal ?? 9999)}`;
+    if (q.maxVal !== undefined && n > q.maxVal) return `القيمة أكبر من المتوقع، أدخلي رقماً بين ${arNum(q.min ?? 0)} و${arNum(q.maxVal)}`;
+  }
+  if (q.type === "text" && q.id === "name" && String(v).trim().length < 2) return "اكتبي الاسم كاملاً";
+  if (q.type === "multi" && q.max && Array.isArray(v) && v.length > q.max) return `اختاري ${arNum(q.max)} كحد أقصى`;
+  return null;
+};
+
+export const sectionErrors = (section: Section, a: Answers): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const q of visibleQuestions(section, a)) {
+    const e = validateQuestion(q, a);
+    if (e) out[q.id] = e;
+  }
+  return out;
+};
+
 export const sectionComplete = (section: Section, a: Answers) =>
-  visibleQuestions(section, a).every((q) => q.optional || isAnswered(q, a));
+  Object.keys(sectionErrors(section, a)).length === 0;
 
 export interface MrsScore { total: number; somatic: number; psych: number; uro: number; answered: number }
 
@@ -361,17 +401,17 @@ export interface SurveyAnswer { question: string; answer: string }
 /** Serialize to the {question, answer}[] shape the backend already stores for programs. */
 export const buildSurveyAnswers = (
   a: Answers,
-  track: Track | null,
+  tracks: Track[],
   extras: { plan: string; appointment?: string | null }
 ): SurveyAnswer[] => {
   const out: SurveyAnswer[] = [];
   out.push({ question: "Program", answer: extras.plan });
-  out.push({ question: "Track", answer: TRACKS.find((t) => t.key === track)?.title ?? "" });
+  out.push({ question: "Track", answer: trackTitles(tracks) });
   const alerts = clinicalAlerts(a);
   out.push({ question: "Clinical alerts", answer: alerts.length ? alerts.join("، ") : NONE });
   if (extras.appointment) out.push({ question: "Preferred first appointment (Asia/Riyadh)", answer: extras.appointment });
 
-  for (const s of sectionsForTrack(track)) {
+  for (const s of sectionsForTracks(tracks)) {
     for (const q of visibleQuestions(s, a)) {
       const v = a[q.id];
       if (v === undefined) continue;
@@ -393,4 +433,4 @@ export const buildSurveyAnswers = (
   return out;
 };
 
-export const STORAGE_KEY = "womensHealthSurvey_v2";
+export const STORAGE_KEY = "womensHealthSurvey_v3";
