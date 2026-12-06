@@ -61,6 +61,25 @@ const packages = [
     gradient: "pkgGradSex",
   },
   {
+    id: "womens",
+    name: "صحة المرأة",
+    hook: "تكيّس المبايض، انقطاع الطمث، والهرمونات",
+    desc: "استشارية مختصّة تتابعك كل شهر، مع تقييم قبل الزيارة وتقرير حالتك ودليلك التثقيفي",
+    price: "١٦٩٩ ريال",
+    priceSub: "/ ٦ أشهر",
+    badge: "د. سارة الشهري",
+    features: [
+      "استشارة كل شهر مع استشارية الغدد الصمّاء",
+      "محادثة مباشرة مع الطبيبة بين المواعيد",
+      "موعد من التقويم وتأكيد عبر واتساب",
+      "أو استشارة واحدة بـ٤٥٠ ريال",
+    ],
+    cta: "ابدئي الآن",
+    href: "/womensHealth",
+    icon: "/icons/widgets/icon-women.svg",
+    gradient: "pkgGradWomen",
+  },
+  {
     id: "general",
     name: "استشارة طبية عامة",
     hook: "طبيبك دائماً متاح",
@@ -458,6 +477,16 @@ export default function LandingPage() {
                     <div className={s.obOrbitTrack2}><div className={s.vitDot2} /></div>
                     <div className={s.obIconFloat}>
                       <Image src="/icons/widgets/icon-fat-clear.svg" alt={pkg.name} width={52} height={52} />
+                    </div>
+                  </div>
+                ) : pkg.id === "womens" ? (
+                  <div className={s.sexViz}>
+                    <div className={s.sexRing} />
+                    <div className={s.sexRing2} />
+                    <div className={s.sexOrbitTrack}><div className={s.sexDot} /></div>
+                    <div className={s.sexOrbitTrack2}><div className={s.sexDot2} /></div>
+                    <div className={s.sexIconFloat}>
+                      <Image src="/icons/widgets/icon-women.svg" alt={pkg.name} width={52} height={52} />
                     </div>
                   </div>
                 ) : pkg.id === "general" ? (

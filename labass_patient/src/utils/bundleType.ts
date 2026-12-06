@@ -18,6 +18,7 @@ export const BUNDLE_TYPE_KEYS = [
   "vitamins",
   "obesityProgram",
   "sexualHealth",
+  "womensHealth",
 ] as const;
 
 export type BundleTypeKey = (typeof BUNDLE_TYPE_KEYS)[number];
@@ -28,6 +29,7 @@ const BUNDLE_TYPE_LABELS: Record<BundleTypeKey, { en: string; ar: string }> = {
   vitamins:                { en: "Vitamins",                 ar: "الفيتامينات" },
   obesityProgram:          { en: "Obesity Program",          ar: "برنامج السمنة" },
   sexualHealth:            { en: "Sexual Health",            ar: "الصحة الجنسية" },
+  womensHealth:            { en: "Women's Health",           ar: "صحة المرأة" },
 };
 
 /**

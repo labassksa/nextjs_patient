@@ -321,6 +321,28 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         return;
       }
 
+      // Women's health single consultation: survey + preferred appointment were
+      // collected before payment. Hand them to the backend, then continue as usual.
+      if (consultationType === "womensHealth") {
+        const stored = localStorage.getItem("womensHealthSurveyData");
+        const token = localStorage.getItem("labass_token");
+        if (stored && token) {
+          try {
+            await axios.post(
+              `${apiUrl}/consultations/${consultationId}/womens-health-survey`,
+              JSON.parse(stored),
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+          } catch (err) {
+            console.error("Error submitting stored women's health survey:", err);
+          }
+        }
+        localStorage.removeItem("womensHealthSurveyData");
+        localStorage.removeItem("consultationType");
+        router.push(`/patientSelection?consultationId=${consultationId}`);
+        return;
+      }
+
       // Check if the promoCode came from the URL by looking at current URL parameters
       const urlParams = new URLSearchParams(window.location.search);
       const urlPromoCode = urlParams.get('promoCode');
