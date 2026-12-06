@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { HeroArt, FocusArt, BandArt } from "./_components/Art";
 import s from "./womensHealth.module.css";
 import AppointmentPicker, { formatSlot } from "./_components/AppointmentPicker";
 import { GUIDE, MRS_EXPLAINER, REPORT_AND_GUIDE, PROGRAM_CONTENTS, WRITTEN_REVIEW_RULES } from "./_data/education";
@@ -15,7 +15,6 @@ const focus = [
     key: "pcos",
     title: "تكيّس المبايض",
     en: "PCOS",
-    img: "/images/womensHealth/pcos.jpg",
     text: "واحدة من كل عشر نساء. اضطراب الدورة، زيادة الشعر أو حب الشباب، تغيّر الوزن، وصعوبة الحمل. خطة حسب أولوياتك: الدورة، البشرة والشعر، الصحة الأيضية، أو الخصوبة.",
     chips: ["تنظيم الدورة", "الشعر والبشرة", "الوزن والسكر", "الاستعداد للحمل"],
     track: "pcos",
@@ -24,7 +23,6 @@ const focus = [
     key: "menopause",
     title: "انقطاع الطمث وما حوله",
     en: "Perimenopause & Menopause",
-    img: "/images/womensHealth/menopause.jpg",
     text: "هبّات ساخنة، اضطراب النوم، تغيّر المزاج، جفاف، أو آلام مفاصل. نقيس أعراضك بمقياس MRS قبل العلاج وبعده، ونختار معك الخيار الهرموني أو غير الهرموني الأنسب.",
     chips: ["قياس الأعراض MRS", "علاج هرموني آمن", "خيارات غير هرمونية", "صحة العظام"],
     track: "menopause",
@@ -105,12 +103,7 @@ export default function WomensHealth() {
             </div>
           </div>
           <div className={s.heroArt}>
-            <div className={s.heroImgWrap}>
-              <Image src="/images/womensHealth/hero.jpg" alt="امرأة مبتسمة في ضوء الشمس" width={560} height={700} className={s.heroImg} priority />
-              <div className={`${s.float} ${s.float1}`}><b>تكيّس المبايض</b><span>مسار كامل</span></div>
-              <div className={`${s.float} ${s.float2}`}><b>انقطاع الطمث</b><span>قياس MRS</span></div>
-              <div className={`${s.float} ${s.float3}`}><i /><b>محادثة مباشرة</b><span>مع د. سارة</span></div>
-            </div>
+            <HeroArt />
           </div>
         </div>
       </section>
@@ -132,7 +125,7 @@ export default function WomensHealth() {
             {focus.map((f) => (
               <article key={f.key} className={s.focusCard}>
                 <div className={s.focusImg}>
-                  <Image src={f.img} alt={f.title} width={600} height={520} />
+                  <FocusArt kind={f.key as "pcos" | "menopause"} />
                   <span className={s.focusTag}>{f.en}</span>
                 </div>
                 <div className={s.focusBody}>
@@ -155,8 +148,7 @@ export default function WomensHealth() {
 
       {/* ─── BAND ─── */}
       <section className={s.band}>
-        <Image src="/images/womensHealth/flowers.jpg" alt="" fill sizes="100vw" className={s.bandImg} />
-        <div className={s.bandOverlay} />
+        <BandArt />
         <div className={`${s.wrap} ${s.bandIn}`}>
           <h2 className={s.bandTtl}>معلوماتك تكون جاهزة قبل ما تبدأ الزيارة</h2>
           <p className={s.bandTxt}>تعبّين الجزء الأساسي في ٥–٧ دقائق، ويصل الطبيبة ملخّص في صفحة واحدة: درجة المقياس، أهم ٣ أعراض، والتنبيهات السريرية. فيصير وقت الاستشارة للنقاش واتخاذ القرار.</p>
