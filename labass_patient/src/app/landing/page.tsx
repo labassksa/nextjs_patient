@@ -10,6 +10,25 @@ import s from "./landing.module.css";
 /* ─── B2C PACKAGES ─── */
 const packages = [
   {
+    id: "womens",
+    name: "صحة المرأة",
+    hook: "تكيّس المبايض، انقطاع الطمث، والهرمونات",
+    desc: "استشارية مختصّة تتابعك كل شهر، مع تقييم قبل الزيارة وتقرير حالتك ودليلك التثقيفي",
+    price: "١٦٩٩ ريال",
+    priceSub: "/ ٦ أشهر",
+    badge: "د. سارة الشهري",
+    features: [
+      "استشارة كل شهر مع استشارية الغدد الصمّاء",
+      "محادثة مباشرة مع الطبيبة بين المواعيد",
+      "موعد من التقويم وتأكيد عبر واتساب",
+      "أو استشارة واحدة بـ٤٥٠ ريال",
+    ],
+    cta: "ابدئي الآن",
+    href: "/womensHealth",
+    icon: "/icons/widgets/icon-women.svg",
+    gradient: "pkgGradWomen",
+  },
+  {
     id: "vitamins",
     name: "فيتامينات ومعادن",
     hook: "تعب مستمر؟ تساقط شعر؟",
@@ -59,25 +78,6 @@ const packages = [
     href: "/sexualHealth",
     icon: "/icons/widgets/icon-sex.svg",
     gradient: "pkgGradSex",
-  },
-  {
-    id: "womens",
-    name: "صحة المرأة",
-    hook: "تكيّس المبايض، انقطاع الطمث، والهرمونات",
-    desc: "استشارية مختصّة تتابعك كل شهر، مع تقييم قبل الزيارة وتقرير حالتك ودليلك التثقيفي",
-    price: "١٦٩٩ ريال",
-    priceSub: "/ ٦ أشهر",
-    badge: "د. سارة الشهري",
-    features: [
-      "استشارة كل شهر مع استشارية الغدد الصمّاء",
-      "محادثة مباشرة مع الطبيبة بين المواعيد",
-      "موعد من التقويم وتأكيد عبر واتساب",
-      "أو استشارة واحدة بـ٤٥٠ ريال",
-    ],
-    cta: "ابدئي الآن",
-    href: "/womensHealth",
-    icon: "/icons/widgets/icon-women.svg",
-    gradient: "pkgGradWomen",
   },
   {
     id: "general",
