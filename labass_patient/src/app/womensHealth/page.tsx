@@ -19,9 +19,36 @@ const DESIGNS = [
 
 /* Dr. Sara's brief (Dec 10): booking first, then "choose what suits you", and as little text as possible. */
 
+/* Symptom-led hooks, one per design, all women's health. */
+const HOOKS: Record<number, { h1: string; accent: string; sub: string }> = {
+  1: { h1: "هبّات ساخنة؟ دورة غير منتظمة؟", accent: "نوم متقطّع؟", sub: "أعراض لها سبب هرموني، ولها علاج. استشارية صحة المرأة تتابعك عن بُعد، في موعد يناسبك." },
+  2: { h1: "دورتك غير منتظمة؟", accent: "شعر زائد أو حب شباب؟", sub: "قد يكون السبب تكيّس المبايض. تقييم قصير، ثم استشارة مع استشارية صحة المرأة وخطة حسب أولويتك." },
+  3: { h1: "تعرّق ليلي، أرق،", accent: "وتقلّب مزاج؟", sub: "ما تمرّين به حقيقي، وليس عليكِ احتماله. خطة علاج تُقاس بالأرقام، ومتابعة كل شهر مع استشارية صحة المرأة." },
+  4: { h1: "أعراضك حقيقية.", accent: "ولها حل.", sub: "هبّات، أرق، جفاف، دورة مضطربة، أو صعوبة حمل. استشارية صحة المرأة تسمعك، وتتابعك عن بُعد." },
+  5: { h1: "ما الذي", accent: "تشعرين به؟", sub: "اختاري عرضك وابدئي من هناك. استشارة عن بُعد مع استشارية صحة المرأة، في موعد يناسبك." },
+};
+
+/* Tappable symptoms; each pre-selects the matching track in the booking flow. */
+const symptoms: { t: string; track: "menopause" | "pcos" | "hormonal" }[] = [
+  { t: "هبّات ساخنة", track: "menopause" },
+  { t: "أرق وتعرّق ليلي", track: "menopause" },
+  { t: "تقلّب مزاج", track: "menopause" },
+  { t: "جفاف أو ألم أثناء العلاقة", track: "menopause" },
+  { t: "دورة غير منتظمة", track: "pcos" },
+  { t: "شعر زائد أو حب شباب", track: "pcos" },
+  { t: "زيادة وزن صعبة", track: "pcos" },
+  { t: "صعوبة حمل", track: "pcos" },
+  { t: "نزيف غزير", track: "hormonal" },
+  { t: "أعراض ما قبل الدورة", track: "hormonal" },
+  { t: "تساقط شعر", track: "hormonal" },
+  { t: "تعب وأعراض غدة", track: "hormonal" },
+];
+
+/* Symptom clusters instead of diagnosis names. */
 const focus = [
-  { key: "pcos" as const, title: "تكيّس المبايض", text: "الدورة، البشرة والشعر، الوزن، والخصوبة.", en: "PCOS" },
-  { key: "menopause" as const, title: "انقطاع الطمث", text: "الهبّات، النوم، المزاج، والعلاج الهرموني.", en: "Menopause" },
+  { key: "menopause" as const, title: "هبّات، أرق، وتقلّب مزاج", text: "غالباً ما حول انقطاع الطمث. نقيس أعراضك ونختار العلاج المناسب، هرمونياً أو غير هرموني.", en: "Menopause" },
+  { key: "pcos" as const, title: "دورة مضطربة، شعر زائد، ووزن", text: "غالباً تكيّس المبايض. خطة حسب أولويتك: الدورة، البشرة والشعر، الوزن، أو الحمل.", en: "PCOS" },
+  { key: "hormonal" as const, title: "نزيف غزير، أعراض قبل الدورة، وغدة", text: "اضطرابات هرمونية لها سبب واضح وعلاج. تقييم منظّم ثم خطة.", en: "Hormones" },
 ];
 
 /* What the six-month program includes (Dr. Sara, Dec 12), modelled on the reference program page. */
@@ -63,6 +90,8 @@ export default function WomensHealth() {
     } catch { /* ignore */ }
   };
 
+  const hook = HOOKS[design] ?? HOOKS[1];
+
   return (
     <div dir="rtl" className={s.page} data-design={design}>
       <div className={s.lic}>شركة سعودية مرخّصة من وزارة الصحة &middot; ترخيص رقم 1400055938</div>
@@ -83,17 +112,20 @@ export default function WomensHealth() {
         <HeroGlow />
         <div className={`${s.wrap} ${s.heroCenter}`}>
           <span className={s.eyebrow}>د. سارة الشهري، استشارية صحة المرأة</span>
-          <h1 className={s.heroH1}>اطمئني على <span className={s.roseWord}>هرموناتك</span></h1>
-          <p className={s.lead}>تكيّس المبايض، انقطاع الطمث، واضطرابات الهرمونات. استشارية مختصّة تتابعك عن بُعد، في موعد يناسبك.</p>
+          <h1 className={s.heroH1}>{hook.h1} <span className={s.roseWord}>{hook.accent}</span></h1>
+          <p className={s.lead}>{hook.sub}</p>
           <div className={s.heroCtas}>
             <Link href={BOOK} className={s.heroBtn}>احجزي موعدك</Link>
             <a href="#plans" className={s.heroBtn2}>اختاري ما يناسبك</a>
           </div>
-          <ul className={s.trust}>
-            <li>استشارة عن بُعد</li>
-            <li>موعد من التقويم</li>
-            <li>خصوصية تامّة</li>
-          </ul>
+          <div className={s.symWrap}>
+            <span className={s.symLbl}>أو ابدئي من عرضك</span>
+            <div className={s.symChips}>
+              {symptoms.map((x) => (
+                <Link key={x.t} href={`${BOOK}?plan=program&track=${x.track}`} className={s.symChip}>{x.t}</Link>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -151,7 +183,7 @@ export default function WomensHealth() {
       {/* ─── TWO CONDITIONS ─── */}
       <section className={s.blk}>
         <div className={s.wrap}>
-          <h2 className={s.sh}>ما نعالجه</h2>
+          <h2 className={s.sh}>ما الذي تشعرين به؟</h2>
           <div className={s.focusGrid}>
             {focus.map((f) => (
               <Link key={f.key} href={`${BOOK}?plan=program&track=${f.key}`} className={s.focusCard}>
@@ -167,7 +199,7 @@ export default function WomensHealth() {
               </Link>
             ))}
           </div>
-          <p className={s.ss} style={{ marginTop: 16 }}>وأيضاً اضطرابات الدورة، قصور المبيض المبكر، الغدة الدرقية، والاستعداد للحمل.</p>
+          <p className={s.ss} style={{ marginTop: 16 }}>غير متأكدة أي مسار؟ احجزي والطبيبة تحدّده معك في الاستشارة.</p>
         </div>
       </section>
 

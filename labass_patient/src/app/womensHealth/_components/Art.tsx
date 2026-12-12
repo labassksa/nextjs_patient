@@ -73,7 +73,23 @@ export function HeroArt() {
 }
 
 /** Focus card illustration: PCOS (cycle rings) or menopause (sun / moon rhythm). */
-export function FocusArt({ kind }: { kind: "pcos" | "menopause" }) {
+export function FocusArt({ kind }: { kind: "pcos" | "menopause" | "hormonal" }) {
+  if (kind === "hormonal") {
+    return (
+      <svg className={s.focusSvg} viewBox="0 0 600 420" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="wh-c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F6FBF1" /><stop offset="1" stopColor="#FFF4F8" /></linearGradient>
+        </defs>
+        <rect width="600" height="420" fill="url(#wh-c1)" />
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <rect key={i} x={110 + i * 58} y={300 - [60, 120, 90, 170, 80, 140, 110][i]} width="30" height={[60, 120, 90, 170, 80, 140, 110][i]} rx="15" fill={i === 3 ? "#E0527F" : i % 2 ? "#7ED957" : "#173404"} opacity={i === 3 ? 1 : 0.75} />
+        ))}
+        <path d="M80 330h440" stroke="#173404" strokeWidth="2" opacity="0.3" />
+        <circle cx="470" cy="120" r="46" stroke="#E0527F" strokeWidth="3" strokeDasharray="8 8" />
+        <circle cx="470" cy="120" r="18" fill="#E0527F" opacity="0.7" />
+      </svg>
+    );
+  }
   if (kind === "pcos") {
     return (
       <svg className={s.focusSvg} viewBox="0 0 600 420" fill="none" aria-hidden="true">
