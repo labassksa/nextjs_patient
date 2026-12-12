@@ -372,3 +372,19 @@
 .page[data-design="4"] .planCtaGhost { background: #ffffff; color: #0d2002; border: 1px solid rgba(23,52,4,0.25); }
 .page[data-design="3"] .planCtaGhost { background: #ffffff; color: var(--ink); }
 .page[data-design="5"] .planCtaGhost { background: #ffffff; color: var(--roseDeep); border: 1px solid var(--blush); }
+
+
+/* ───────── PROGRAM INCLUDES ───────── */
+.incGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.incItem { background: #ffffff; border: 1px solid var(--line); border-radius: 20px; padding: 20px 18px; }
+.incNum { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--blush); color: var(--roseDeep); font-weight: 800; font-size: 13px; margin-bottom: 12px; }
+.incTtl { display: block; font-size: 15.5px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+.incTxt { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+.page[data-design="2"] .incNum { background: var(--greenSoft); color: var(--ink2); }
+.page[data-design="3"] .incItem { background: var(--greenTint); border: 0; }
+.page[data-design="3"] .incNum { background: var(--ink); color: var(--green); }
+.page[data-design="4"] .incItem { border-radius: 14px; }
+.page[data-design="4"] .incNum { background: #0d2002; color: #fff; }
+.page[data-design="5"] .incItem { border: 0; border-radius: 24px; background: linear-gradient(160deg, #ffffff, #FFF5F9); box-shadow: 0 16px 36px -26px rgba(178,58,99,0.4); }
+@media (max-width: 960px) { .incGrid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .incGrid { grid-template-columns: 1fr; } }

@@ -24,6 +24,15 @@ const focus = [
   { key: "menopause" as const, title: "انقطاع الطمث", text: "الهبّات، النوم، المزاج، والعلاج الهرموني.", en: "Menopause" },
 ];
 
+/* What the six-month program includes (Dr. Sara, Dec 12), modelled on the reference program page. */
+const includes = [
+  { t: "الاستشارة الأولى", d: `جلسة ${ar(SINGLE_MINUTES)} دقيقة لمراجعة تاريخك وأعراضك وأهدافك، وتقييم يسبقها.` },
+  { t: "متابعات طبية منتظمة", d: `زيارات متابعة عن بُعد مدتها ${ar(SINGLE_MINUTES)} دقيقة خلال الستة أشهر، حسب ما تحدده الطبيبة لمتابعة التقدّم وتعديل الخطة.` },
+  { t: "تواصل مستمر", d: "محادثة آمنة غير محدودة مع طبيبتك بين الزيارات." },
+  { t: "إدارة الوصفات", d: "متابعة وصفاتك، بما فيها العلاج الهرموني وأدوية الوزن عند الحاجة." },
+  { t: "تنسيق التحاليل", d: "ننسّق مع المختبرات لإجراء الفحوصات، ونراجع النتائج معك بخطوات واضحة." },
+];
+
 const steps = [
   { t: "احجزي موعدك", d: "اختاري اليوم والوقت من التقويم." },
   { t: "أجيبي على التقييم", d: "خمس دقائق، تصل الطبيبة قبل الموعد." },
@@ -102,9 +111,9 @@ export default function WomensHealth() {
               <div className={s.price}><b className={s.priceNum}>{arPrice(PROGRAM_PRICE)}</b><span className={s.priceCur}>ريال</span></div>
               <p className={s.priceNote}>يعادل {arPrice(PROGRAM_MONTHLY_EQUIV)} ريال شهرياً</p>
               <ul className={s.features}>
-                <li>{ar(PROGRAM_CONSULTATIONS)} استشارات، واحدة كل شهر</li>
-                <li>محادثة مباشرة مع د. سارة بين المواعيد</li>
-                <li>تقرير حالتك ودليلك</li>
+                <li>استشارة أولى ومتابعات منتظمة خلال ستة أشهر</li>
+                <li>محادثة غير محدودة مع د. سارة بين الزيارات</li>
+                <li>إدارة الوصفات وتنسيق التحاليل</li>
               </ul>
               <Link href={`${BOOK}?plan=program`} className={s.planCta}>ابدئي البرنامج</Link>
             </div>
@@ -121,6 +130,22 @@ export default function WomensHealth() {
             </div>
           </div>
           <p className={s.planFine}>الأسعار لا تشمل التحاليل ولا الأدوية.</p>
+        </div>
+      </section>
+
+      {/* ─── WHAT THE PROGRAM INCLUDES ─── */}
+      <section className={`${s.blk} ${s.blkSoft}`}>
+        <div className={s.wrap}>
+          <h2 className={s.sh}>ماذا يشمل برنامج الستة أشهر</h2>
+          <div className={s.incGrid}>
+            {includes.map((x, i) => (
+              <div key={x.t} className={s.incItem}>
+                <span className={s.incNum}>{ar(i + 1)}</span>
+                <b className={s.incTtl}>{x.t}</b>
+                <p className={s.incTxt}>{x.d}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -452,11 +452,11 @@ export default function WomensHealthFlow() {
               <div className={s.planPrice}><span className={s.planNum}>{arPrice(bundle?.price ?? PROGRAM_PRICE)}</span><span className={s.planCur}>ريال</span></div>
               <div className={s.planPer}>يعادل {arPrice(PROGRAM_MONTHLY_EQUIV)} ريال شهرياً، سعر إطلاق لفترة محدودة</div>
               <ul className={s.planFeat}>
-                <li>{num(PROGRAM_CONSULTATIONS)} استشارات مع د. سارة (استشارة كل شهر)</li>
-                <li>تواصل مباشر مع الطبيبة عبر المحادثة</li>
-                <li>تقرير حالتك ودليلك التثقيفي</li>
-                <li>قياس الأعراض ورسم بياني للتقدّم</li>
-                <li>مراجعة نتائج التحاليل كتابياً بين المواعيد</li>
+                <li>استشارة أولى ومتابعات عن بُعد خلال ستة أشهر حسب ما تحدده الطبيبة</li>
+                <li>محادثة آمنة غير محدودة مع د. سارة بين الزيارات</li>
+                <li>إدارة الوصفات، بما فيها العلاج الهرموني وأدوية الوزن عند الحاجة</li>
+                <li>تنسيق التحاليل ومراجعة النتائج</li>
+                <li>تقرير حالتك وقياس تقدّمك</li>
               </ul>
             </div>
             <div className={`${s.plan} ${plan === "single" ? s.planOn : ""}`} onClick={() => setPlan("single")} role="radio" aria-checked={plan === "single"}>
