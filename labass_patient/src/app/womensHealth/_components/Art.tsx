@@ -1,4 +1,3 @@
-import Image from "next/image";
 import s from "../womensHealth.module.css";
 
 /* Illustrations for the women's health landing page. No photos: product-style
@@ -141,44 +140,16 @@ export function BandArt() {
 }
 
 
-const HERO_PHOTOS: Record<number, { src: string; alt: string }> = {
-  1: { src: "/images/womensHealth/hero-1.jpg", alt: "امرأة على خلفية وردية" },
-  2: { src: "/images/womensHealth/hero-2.jpg", alt: "امرأة بين الأزهار" },
-  3: { src: "/images/womensHealth/hero-3.jpg", alt: "امرأة في ضوء الغروب" },
-  4: { src: "/images/womensHealth/hero-4.jpg", alt: "امرأة مبتسمة" },
-};
-
-/** One illustration for design 5: moon, rhythm waves and botanical shapes. */
-export function HeroIllustration() {
+/** Abstract glow behind the typographic hero (no photos). Colors follow the design via CSS vars. */
+export function HeroGlow() {
   return (
-    <svg className={s.heroIllu} viewBox="0 0 520 560" fill="none" aria-hidden="true">
+    <svg className={s.heroGlow} viewBox="0 0 1200 600" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="wh-h1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFF1F6" /><stop offset="1" stopColor="#EAF3DE" /></linearGradient>
-        <linearGradient id="wh-h2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E0527F" /><stop offset="1" stopColor="#F2A2BC" /></linearGradient>
-        <linearGradient id="wh-h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7ED957" /><stop offset="1" stopColor="#27500A" /></linearGradient>
+        <radialGradient id="wh-glow-a" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="var(--glowA)" stopOpacity="0.55" /><stop offset="1" stopColor="var(--glowA)" stopOpacity="0" /></radialGradient>
+        <radialGradient id="wh-glow-b" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="var(--glowB)" stopOpacity="0.5" /><stop offset="1" stopColor="var(--glowB)" stopOpacity="0" /></radialGradient>
       </defs>
-      <rect x="20" y="20" width="480" height="520" rx="60" fill="url(#wh-h1)" />
-      <circle cx="330" cy="190" r="110" fill="url(#wh-h2)" />
-      <circle cx="380" cy="160" r="82" fill="#FFF7FA" />
-      <path d="M60 360c60-80 130-80 190 0s130 80 190 0" stroke="#173404" strokeWidth="6" strokeLinecap="round" />
-      <path d="M60 410c60-80 130-80 190 0s130 80 190 0" stroke="#7ED957" strokeWidth="6" strokeLinecap="round" />
-      <path d="M60 460c60-80 130-80 190 0s130 80 190 0" stroke="#E0527F" strokeWidth="6" strokeLinecap="round" opacity="0.7" />
-      <path d="M90 300c-20-70 20-120 80-140 10 70-20 120-80 140z" fill="url(#wh-h3)" opacity="0.85" />
-      <path d="M120 320c-50-30-60-90-35-140 45 30 60 90 35 140z" fill="#7ED957" opacity="0.55" />
-      <circle cx="120" cy="120" r="14" fill="#E0527F" opacity="0.5" />
-      <circle cx="450" cy="470" r="22" fill="#7ED957" opacity="0.5" />
-      <circle cx="80" cy="500" r="9" fill="#B23A63" opacity="0.5" />
+      <circle cx="820" cy="180" r="340" fill="url(#wh-glow-a)" />
+      <circle cx="360" cy="420" r="300" fill="url(#wh-glow-b)" />
     </svg>
-  );
-}
-
-/** The hero's single image. Designs 1–4 use a photo in a design-specific frame; design 5 uses the illustration. */
-export function HeroVisual({ design }: { design: number }) {
-  if (design === 5) return <div className={`${s.heroFrame} ${s.heroFrame5}`}><HeroIllustration /></div>;
-  const p = HERO_PHOTOS[design] ?? HERO_PHOTOS[1];
-  return (
-    <div className={`${s.heroFrame} ${s[`heroFrame${design}` as "heroFrame1"]}`}>
-      <Image src={p.src} alt={p.alt} width={600} height={760} className={s.heroPhoto} priority />
-    </div>
   );
 }

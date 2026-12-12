@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import s from "./womensHealth.module.css";
-import { HeroVisual, FocusArt } from "./_components/Art";
+import { HeroGlow, FocusArt } from "./_components/Art";
 import { PROGRAM_PRICE, PROGRAM_CONSULTATIONS, PROGRAM_MONTHLY_EQUIV, SINGLE_PRICE, SINGLE_MINUTES, UPGRADE_WINDOW_DAYS, UPGRADE_REMAINDER, ar, arPrice } from "./_data/pricing";
 
 const BOOK = "/womensHealth/subscribe";
@@ -78,23 +78,22 @@ export default function WomensHealth() {
         </nav>
       </div>
 
-      {/* ─── HERO: huge title, one line, one image, booking first ─── */}
+      {/* ─── HERO: centered hook, one line, booking first (no photos) ─── */}
       <section className={s.hero}>
-        <div className={`${s.wrap} ${s.heroGrid}`}>
-          <div className={s.heroTxt}>
-            <span className={s.eyebrow}><span className={s.eyebrowDot} />د. سارة الشهري، استشارية صحة المرأة</span>
-            <h1 className={s.heroH1}>
-              صحة المرأة <span className={s.roseWord}>بين يديك</span>
-            </h1>
-            <p className={s.lead}>تكيّس المبايض، انقطاع الطمث، والهرمونات. استشارة عن بُعد في الموعد الذي يناسبك.</p>
-            <div className={s.heroCtas}>
-              <Link href={BOOK} className={s.heroBtn}>احجزي موعدك</Link>
-              <a href="#plans" className={s.heroBtn2}>اختاري ما يناسبك</a>
-            </div>
+        <HeroGlow />
+        <div className={`${s.wrap} ${s.heroCenter}`}>
+          <span className={s.eyebrow}>د. سارة الشهري، استشارية صحة المرأة</span>
+          <h1 className={s.heroH1}>اطمئني على <span className={s.roseWord}>هرموناتك</span></h1>
+          <p className={s.lead}>تكيّس المبايض، انقطاع الطمث، واضطرابات الهرمونات. استشارية مختصّة تتابعك عن بُعد، في موعد يناسبك.</p>
+          <div className={s.heroCtas}>
+            <Link href={BOOK} className={s.heroBtn}>احجزي موعدك</Link>
+            <a href="#plans" className={s.heroBtn2}>اختاري ما يناسبك</a>
           </div>
-          <div className={s.heroArt}>
-            <HeroVisual design={design} />
-          </div>
+          <ul className={s.trust}>
+            <li>استشارة عن بُعد</li>
+            <li>موعد من التقويم</li>
+            <li>خصوصية تامّة</li>
+          </ul>
         </div>
       </section>
 
