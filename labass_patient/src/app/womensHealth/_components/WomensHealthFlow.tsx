@@ -338,7 +338,7 @@ export default function WomensHealthFlow() {
     const held = await holdAppointment();
     setLoading(false);
     if (!held) return;
-    const survey = buildSurveyAnswers(answers, tracks, { plan: plan === "program" ? `برنامج صحة المرأة · ${num(PROGRAM_MONTHS)} أشهر` : "استشارة واحدة", appointment: slot ? formatSlot(slot) : null });
+    const survey = buildSurveyAnswers(answers, tracks, { plan: plan === "program" ? `برنامج صحة المرأة (${num(PROGRAM_MONTHS)} أشهر)` : "استشارة واحدة", appointment: slot ? formatSlot(slot) : null });
     try {
       if (slot) localStorage.setItem("womensHealthAppointment", slot);
       localStorage.removeItem(STORAGE_KEY);
@@ -410,7 +410,7 @@ export default function WomensHealthFlow() {
     return "التالي";
   };
 
-  const planTitle = plan === "program" ? `برنامج صحة المرأة · ${num(PROGRAM_MONTHS)} أشهر` : "استشارة واحدة";
+  const planTitle = plan === "program" ? `برنامج صحة المرأة (${num(PROGRAM_MONTHS)} أشهر)` : "استشارة واحدة";
   const planPrice = plan === "program" ? (bundle?.price ?? PROGRAM_PRICE) : SINGLE_PRICE;
 
   if (!hydrated) return <div className={s.app} dir="rtl"><div className={s.page} /></div>;
@@ -447,10 +447,10 @@ export default function WomensHealthFlow() {
           <div className={s.plans}>
             <div className={`${s.plan} ${plan === "program" ? s.planOn : ""}`} onClick={() => setPlan("program")} role="radio" aria-checked={plan === "program"}>
               <span className={s.planBadge}>الأكثر طلباً</span>
-              <h3 className={s.planName}>برنامج صحة المرأة · {num(PROGRAM_MONTHS)} أشهر</h3>
+              <h3 className={s.planName}>برنامج صحة المرأة ({num(PROGRAM_MONTHS)} أشهر)</h3>
               <p className={s.planSub}>استشارة كل شهر، ومحادثة مباشرة مع الطبيبة بين المواعيد</p>
               <div className={s.planPrice}><span className={s.planNum}>{arPrice(bundle?.price ?? PROGRAM_PRICE)}</span><span className={s.planCur}>ريال</span></div>
-              <div className={s.planPer}>يعادل {arPrice(PROGRAM_MONTHLY_EQUIV)} ريال شهرياً · سعر إطلاق لفترة محدودة</div>
+              <div className={s.planPer}>يعادل {arPrice(PROGRAM_MONTHLY_EQUIV)} ريال شهرياً، سعر إطلاق لفترة محدودة</div>
               <ul className={s.planFeat}>
                 <li>{num(PROGRAM_CONSULTATIONS)} استشارات مع د. سارة (استشارة كل شهر)</li>
                 <li>تواصل مباشر مع الطبيبة عبر المحادثة</li>
@@ -528,7 +528,7 @@ export default function WomensHealthFlow() {
           <div className={s.rev}>
             <div className={s.revSec}>
               <div className={s.revHead}><b>الباقة والمسار</b><button type="button" className={s.revEdit} onClick={() => go(0)}>تعديل</button></div>
-              <div className={s.revRow}><span>الباقة</span><b>{planTitle} · {arPrice(planPrice)} ريال</b></div>
+              <div className={s.revRow}><span>الباقة</span><b>{planTitle} بسعر {arPrice(planPrice)} ريال</b></div>
               <div className={s.revRow}><span>المسار</span><b>{trackTitles(tracks)}</b></div>
             </div>
             {steps.map((x, i) => {
