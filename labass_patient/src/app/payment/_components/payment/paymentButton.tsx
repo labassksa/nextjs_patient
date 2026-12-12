@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { PaymentMethodEnum } from "../../../../types/paymentMethods";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import { heldAppointmentPayload } from "@/utils/appointmentHold";
 
 interface PaymentButtonProps {
   method: string;
@@ -251,7 +252,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           CallBackUrl: "https://labass.sa/success",
           ErrorUrl: "https://labass.sa/error",
           consultationType,
-          ...(localStorage.getItem("womensHealthAppointmentId") ? { appointmentId: Number(localStorage.getItem("womensHealthAppointmentId")) } : {}),
+          ...heldAppointmentPayload(),
         },
         {
           headers: { Authorization: `Bearer ${token}` },

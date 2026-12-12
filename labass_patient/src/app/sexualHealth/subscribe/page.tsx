@@ -7,8 +7,16 @@ import axios from "axios";
 import { loginPatient } from "@/app/login/_controllers/sendOTP.Controller";
 import { verifyOTPandLogin } from "@/app/otp/_controllers/verifyOTPandLogin";
 import s from "./subscribe.module.css";
+import AppointmentPicker, { formatSlot, SLOT_MINUTES } from "@/components/booking/AppointmentPicker";
+import { forgetAppointmentHold, rememberAppointmentHold } from "@/utils/appointmentHold";
 
-const TOTAL_PROGRESS_STEPS = 8;
+const TOTAL_PROGRESS_STEPS = 9;
+
+/* Scheduled first consultation (same appointments API as the women's health flow). The
+   booking profile key resolves the sexual health doctor on the backend. */
+const DOCTOR_KEY = "sexualHealth";
+const CONSULTATION_TYPE = "sexualHealth";
+const APPOINTMENT_STORAGE = "sexualHealthAppointment";
 
 const PREF_LABEL: Record<string, string> = {
   asneeded: "عند الحاجة — سريع المفعول",
@@ -22,6 +30,7 @@ const stepLabels = [
   "الصحة العامة",
   "الأدوية",
   "نمط الحياة",
+  "الموعد",
   "الجوّال",
   "التحقّق",
 ];
@@ -183,6 +192,7 @@ const MultiSelectInput = ({
 export default function SexualHealthSubscribePage() {
   const [currentStep, setCurrentStep] = useState(1);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({ qCity: "riyadh" });
+  const [slot, setSlot] = useState<string | null>(null);
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [otp, setOtp] = useState(["", "", "", ""]);
@@ -250,7 +260,18 @@ export default function SexualHealthSubscribePage() {
   useEffect(() => {
     const stored = localStorage.getItem("labass_token");
     if (stored) setToken(stored);
+    forgetAppointmentHold("sexualHealth");
+    try {
+      const saved = localStorage.getItem(APPOINTMENT_STORAGE);
+      if (saved && new Date(saved).getTime() > Date.now()) setSlot(saved);
+    } catch { /* ignore */ }
   }, []);
+
+  useEffect(() => {
+    try {
+      if (slot) localStorage.setItem(APPOINTMENT_STORAGE, slot); else localStorage.removeItem(APPOINTMENT_STORAGE);
+    } catch { /* ignore */ }
+  }, [slot]);
 
   useEffect(() => {
     axios.get(`${process.env.NEXT_PUBLIC_API_URL}/bundles`)
@@ -362,17 +383,19 @@ export default function SexualHealthSubscribePage() {
       }
       case 6:
         return ["q22", "q23", "q24", "q25", "q26"].every((k) => answers[k]);
-      case 7: {
+      case 7:
+        return !!slot;
+      case 8: {
         if (token) return true;
         const clean = phone.replace(/\s/g, "");
         return /^5\d{8}$/.test(clean);
       }
-      case 8:
+      case 9:
         return otp.every((d) => d !== "");
       default:
         return true;
     }
-  }, [currentStep, answers, phone, otp, token, selectedBundleId]);
+  }, [currentStep, answers, phone, otp, token, selectedBundleId, slot]);
 
   const buildSurveyAnswers = () => {
     const map: Record<string, string> = {
@@ -404,21 +427,68 @@ export default function SexualHealthSubscribePage() {
       q25:   "Do you experience anxiety before or during intercourse?",
       q26:   "Which treatment preference suits you better?",
     };
-    return Object.entries(map)
-      .filter(([key]) => {
-        const v = answers[key];
-        return v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0);
-      })
-      .map(([key, question]) => ({ question, answer: answers[key] as string | string[] }));
+    const out: { question: string; answer: string | string[] }[] = [
+      { question: "Program", answer: `الصحة الجنسية · ${planLabel}` },
+      { question: "Track", answer: "الصحة الجنسية للرجل" },
+    ];
+    if (slot) out.push({ question: "Preferred first appointment (Asia/Riyadh)", answer: formatSlot(slot) });
+    return out.concat(
+      Object.entries(map)
+        .filter(([key]) => {
+          const v = answers[key];
+          return v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0);
+        })
+        .map(([key, question]) => ({ question, answer: answers[key] as string | string[] }))
+    );
+  };
+
+  /** Hold the chosen slot on the backend (PENDING until paid, confirmed by the payment
+      webhook). Returns false when the slot was taken meanwhile: the patient goes back to
+      the calendar. When booking is unavailable the payment still proceeds and the chosen
+      time travels to the doctor in the survey answers. */
+  const holdAppointment = async (): Promise<boolean> => {
+    if (!slot) return true;
+    const t = localStorage.getItem("labass_token");
+    if (!t) return true;
+    try {
+      const { data } = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/appointments`,
+        { doctorKey: DOCTOR_KEY, startAt: slot, consultationType: CONSULTATION_TYPE },
+        { headers: { Authorization: `Bearer ${t}` } }
+      );
+      const id = data?.data?.id;
+      if (id) rememberAppointmentHold("sexualHealth", id);
+      return true;
+    } catch (err: any) {
+      const code = err?.response?.data?.code;
+      const status = err?.response?.status;
+      if (status === 409 || code === "SLOT" || code === "EXISTS") {
+        setSlot(null);
+        setApiError(err?.response?.data?.message || "هذا الوقت لم يعد متاحاً، اختر وقتاً آخر");
+        setCurrentStep(7);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return false;
+      }
+      console.warn("[sexualHealth] appointment hold skipped:", status, code);
+      return true;
+    }
+  };
+
+  const goToPayment = async () => {
+    setLoading(true);
+    const held = await holdAppointment();
+    setLoading(false);
+    if (!held) return;
+    localStorage.setItem("vitamin_survey_answers", JSON.stringify(buildSurveyAnswers()));
+    router.push(`/subscription/payment?bundleId=${bundleId}&discountedPrice=${price}&subscriberType=patient&isRecurring=false`);
   };
 
   /* navigation */
   const goNext = async () => {
     setApiError(null);
-    if (currentStep === 7) {
+    if (currentStep === 8) {
       if (token) {
-        localStorage.setItem("vitamin_survey_answers", JSON.stringify(buildSurveyAnswers()));
-        router.push(`/subscription/payment?bundleId=${bundleId}&discountedPrice=${price}&subscriberType=patient&isRecurring=false`);
+        await goToPayment();
         return;
       }
       setLoading(true);
@@ -427,32 +497,32 @@ export default function SexualHealthSubscribePage() {
       setLoading(false);
       if (result.success) {
         startOtpTimer();
-        setCurrentStep(8);
+        setCurrentStep(9);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         setApiError(result.message || "فشل إرسال رمز التحقق");
       }
       return;
     }
-    if (currentStep === 8) {
+    if (currentStep === 9) {
       setLoading(true);
       const fullPhone = "+966" + phone.replace(/\s/g, "");
       const result = await verifyOTPandLogin("patient", fullPhone, otp.join(""));
       setLoading(false);
       if (result && result.success) {
-        setCurrentStep(9);
+        setToken(localStorage.getItem("labass_token"));
+        setCurrentStep(10);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
         setApiError((result && result.message) || "حدث خطأ ، حاول مرة أخرى");
       }
       return;
     }
-    if (currentStep === 9) {
-      localStorage.setItem("vitamin_survey_answers", JSON.stringify(buildSurveyAnswers()));
-      router.push(`/subscription/payment?bundleId=${bundleId}&discountedPrice=${price}&subscriberType=patient&isRecurring=false`);
+    if (currentStep === 10) {
+      await goToPayment();
       return;
     }
-    if (currentStep < 10) {
+    if (currentStep < 11) {
       setCurrentStep(currentStep + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -491,10 +561,11 @@ export default function SexualHealthSubscribePage() {
 
   /* button label */
   const btnLabel = () => {
-    if (currentStep === 9) return "الانتقال للدفع";
+    if (currentStep === 10) return loading ? "جاري تثبيت الموعد..." : "الانتقال للدفع";
     if (currentStep <= 6) return "متابعة";
-    if (currentStep === 7) return loading ? "جاري الإرسال..." : token ? "الانتقال للدفع" : "إرسال رمز التحقّق";
-    if (currentStep === 8) return loading ? "جاري التحقّق..." : "تأكيد وإكمال الاشتراك";
+    if (currentStep === 7) return "تأكيد الموعد";
+    if (currentStep === 8) return loading ? "جاري الإرسال..." : token ? "الانتقال للدفع" : "إرسال رمز التحقّق";
+    if (currentStep === 9) return loading ? "جاري التحقّق..." : "تأكيد وإكمال الاشتراك";
     return "";
   };
 
@@ -843,23 +914,53 @@ export default function SexualHealthSubscribePage() {
           </QuestionBlock>
 
           <div className={s.secIntro}>
-            <strong>تبقّت خطوتان:</strong> رقم جوّالك، ثم رمز التحقّق لتأكيد
-            هويّتك.
+            <strong>تبقّت ثلاث خطوات:</strong> اختيار موعد استشارتك من التقويم، رقم
+            جوّالك، ثم رمز التحقّق لتأكيد هويّتك.
           </div>
         </div>
       )}
 
-      {/* ═══ STEP 7: رقم الجوّال ═══ */}
+      {/* ═══ STEP 7: الموعد ═══ */}
       {currentStep === 7 && (
+        <div className={`${s.svPage} ${s.apptPage}`}>
+          <div className={s.svEyebrow}>
+            <div className={s.svEyeDot} />
+            الخطوة ٧ من ٩ · موعد الاستشارة
+          </div>
+          <h2 className={s.svTtl}>اختر وقت استشارتك</h2>
+          <p className={s.svSub}>
+            استشارة عن بُعد مدتها ٣٠ دقيقة يراجع فيها الطبيب تقييمك ويحدّد العلاج والجرعة. المواعيد بتوقيت الرياض.
+          </p>
+          <div className={s.apptGrid}>
+            <div className={s.apptMain}>
+              <AppointmentPicker doctorKey={DOCTOR_KEY} value={slot} onChange={setSlot} durationMin={SLOT_MINUTES} providerLabel="طبيب الصحة الجنسية" copy="m" />
+              <div className={s.waNote}>
+                <span className={s.waIco}>✓</span>
+                <span>بعد الدفع يُثبَّت الموعد ويصلك تأكيد عبر واتساب، ويستلم الطبيب ملخّص تقييمك. وتذكير قبل الموعد بيوم وقبله بساعة.</span>
+              </div>
+            </div>
+            <aside className={s.apptCard}>
+              <div className={s.apptCardTtl}>ملخّص الحجز</div>
+              <div className={s.apptLine}><span>الباقة</span><b>{planLabel}</b></div>
+              <div className={s.apptLine}><span>الموعد</span>{slot ? <b>{formatSlot(slot)}</b> : <b className={s.apptPending}>لم يُحدَّد الوقت</b>}</div>
+              <div className={s.apptLine}><span>المدة</span><b>٣٠ دقيقة · عن بُعد</b></div>
+              <div className={`${s.apptLine} ${s.apptTotal}`}><span>الإجمالي</span><b>{price.toLocaleString("ar-SA")} ريال</b></div>
+            </aside>
+          </div>
+        </div>
+      )}
+
+      {/* ═══ STEP 8: رقم الجوّال ═══ */}
+      {currentStep === 8 && (
         <div className={s.svPage}>
           <div className={s.svEyebrow}>
             <div className={s.svEyeDot} />
-            الخطوة ٧ من ٨ · رقم الجوّال
+            الخطوة ٨ من ٩ · رقم الجوّال
           </div>
           <h2 className={s.svTtl}>رقم جوّالك للتواصل</h2>
           <p className={s.svSub}>
-            نستخدم رقمك فقط لتأكيد الهويّة والتواصل من طبيبك. لن نرسل لك
-            إعلانات، ولا نبيع الرقم.
+            نستخدم رقمك لتأكيد الهويّة، ولإرسال تأكيد موعدك وتذكيراته عبر واتساب. لن
+            نرسل لك إعلانات، ولا نبيع الرقم.
           </p>
 
           <div className={s.formCenter}>
@@ -912,12 +1013,12 @@ export default function SexualHealthSubscribePage() {
         </div>
       )}
 
-      {/* ═══ STEP 8: التحقّق ═══ */}
-      {currentStep === 8 && (
+      {/* ═══ STEP 9: التحقّق ═══ */}
+      {currentStep === 9 && (
         <div className={s.svPage}>
           <div className={s.svEyebrow}>
             <div className={s.svEyeDot} />
-            الخطوة ٨ من ٨ · التحقّق من الرقم
+            الخطوة ٩ من ٩ · التحقّق من الرقم
           </div>
           <h2 className={s.svTtl}>أدخل رمز التحقّق</h2>
           <p className={s.svSub}>
@@ -962,8 +1063,8 @@ export default function SexualHealthSubscribePage() {
       )}
 
 
-      {/* ═══ STEP 9: التأكيد ═══ */}
-      {currentStep === 9 && (
+      {/* ═══ STEP 10: التأكيد ═══ */}
+      {currentStep === 10 && (
         <div className={s.svPage}>
           <div className={s.confirmIconWrap}>
             <div className={s.confirmCircle}>
@@ -974,7 +1075,7 @@ export default function SexualHealthSubscribePage() {
             تمّ التحقّق بنجاح، {firstName()}
           </h1>
           <p className={s.confirmSub}>
-            بياناتك الآن جاهزة. راجع ملخّص اشتراكك وانتقل للدفع.
+            بياناتك جاهزة وموعدك محجوز مبدئياً. بعد الدفع يُثبَّت الموعد ويصلك تأكيد عبر واتساب.
           </p>
 
           <div className={s.summary}>
@@ -983,6 +1084,12 @@ export default function SexualHealthSubscribePage() {
               <span className={s.summaryLbl}>الباقة</span>
               <span className={s.summaryVal}>{planLabel}</span>
             </div>
+            {slot && (
+              <div className={s.summaryRow}>
+                <span className={s.summaryLbl}>موعد الاستشارة</span>
+                <span className={s.summaryVal}>{formatSlot(slot)}</span>
+              </div>
+            )}
             <div className={s.summaryRow}>
               <span className={s.summaryLbl}>رقم الجوّال</span>
               <span className={s.summaryVal}>+٩٦٦ {phone}</span>
@@ -1029,7 +1136,7 @@ export default function SexualHealthSubscribePage() {
           onClick={goNext}
         >
           {btnLabel()}
-          {!loading && currentStep < 7 && <div className={s.btnNextArr}>←</div>}
+          {!loading && currentStep < 8 && <div className={s.btnNextArr}>←</div>}
         </button>
       </div>
     </div>

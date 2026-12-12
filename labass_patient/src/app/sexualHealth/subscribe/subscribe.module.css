@@ -133,6 +133,25 @@
 .btnNextArr { width: 18px; height: 18px; border-radius: 50%; background: #7ED957; display: grid; place-items: center; font-size: 11px; color: #173404; font-weight: 800; transition: transform 0.2s; }
 .btnNext:hover .btnNextArr { transform: translateX(-3px); }
 
+/* APPOINTMENT STEP (shared picker + summary card, like the women's health flow) */
+.apptPage { max-width: 980px; }
+.apptGrid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+.apptMain { min-width: 0; }
+.apptCard { position: sticky; top: 90px; background: #ffffff; border: 1px solid rgba(23,52,4,0.12); border-radius: 14px; padding: 16px 18px; display: grid; gap: 10px; }
+.apptCardTtl { font-size: 11px; font-weight: 700; color: rgba(23,52,4,0.55); letter-spacing: 1.2px; }
+.apptLine { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; }
+.apptLine span { color: rgba(23,52,4,0.7); flex: none; }
+.apptLine b { color: #0d2002; font-weight: 700; text-align: left; }
+.apptPending { color: rgba(23,52,4,0.45); font-weight: 500; }
+.apptTotal { border-top: 1px solid rgba(23,52,4,0.12); padding-top: 10px; margin-top: 2px; font-size: 14px; }
+.apptTotal b { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+.waNote { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; background: #ffffff; border: 1px solid rgba(23,52,4,0.12); border-radius: 12px; padding: 12px 14px; font-size: 12.5px; color: rgba(23,52,4,0.75); line-height: 1.65; }
+.waIco { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #25D366; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+@media (max-width: 860px) {
+  .apptGrid { grid-template-columns: 1fr; }
+  .apptCard { position: static; }
+}
+
 /* ANIMATIONS */
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.4); } }

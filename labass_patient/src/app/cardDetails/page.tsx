@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import axios from "axios";
+import { heldAppointmentPayload } from "@/utils/appointmentHold";
 
 const CardDetailsContent: React.FC = () => {
   const router = useRouter();
@@ -141,7 +142,7 @@ const CardDetailsContent: React.FC = () => {
                       promoCode,
                       surveyAnswers,
                       referralCode,
-                      ...(localStorage.getItem("womensHealthAppointmentId") ? { appointmentId: Number(localStorage.getItem("womensHealthAppointmentId")) } : {}),
+                      ...heldAppointmentPayload(),
                     },
                     { headers: { Authorization: `Bearer ${token}` } }
                   );
@@ -186,7 +187,7 @@ const CardDetailsContent: React.FC = () => {
                     CallBackUrl: "https://labass.sa/cardDetails/success",
                     ErrorUrl: "https://labass.sa/cardDetails/error",
                     consultationType,
-                    ...(localStorage.getItem("womensHealthAppointmentId") ? { appointmentId: Number(localStorage.getItem("womensHealthAppointmentId")) } : {}),
+                    ...heldAppointmentPayload(),
                   },
                   {
                     headers: { Authorization: `Bearer ${token}` },
