@@ -212,8 +212,13 @@
 /* PARTNER LOGOS — MARQUEE */
 .logoWrap { overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%); mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%); margin-top: 8px; }
 .logoTrack { display: flex; align-items: center; gap: 56px; width: max-content; animation: marquee 26s linear infinite; padding: 16px 0; }
-.partnerLogo { height: 46px; width: auto; object-fit: contain; flex-shrink: 0; filter: none; opacity: 0.9; transition: opacity 0.3s; }
+.logoWrap:hover .logoTrack, .logoWrap:focus-within .logoTrack, .logoWrap:active .logoTrack { animation-play-state: paused; }
+.partnerItem { display: flex; align-items: center; flex-shrink: 0; }
+.partnerLogo { height: 46px; width: auto; object-fit: contain; flex-shrink: 0; filter: none; opacity: 0.9; transition: opacity 0.3s, transform 0.3s; }
 .partnerLogo:hover { opacity: 1; }
+.partnerLink { cursor: pointer; border-radius: 10px; outline: none; }
+.partnerLink:hover .partnerLogo, .partnerLink:focus-visible .partnerLogo { opacity: 1; transform: scale(1.08); }
+.partnerLink:focus-visible { box-shadow: 0 0 0 2px #7ED957; }
 
 /* TESTIMONIALS */
 .testGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
