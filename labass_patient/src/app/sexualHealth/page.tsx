@@ -202,7 +202,7 @@ export default function SexualHealth() {
           <span className={styles.navLink}>المدوّنة</span>
         </div>
         <Link href="/sexualHealth/subscribe" className={styles.navCta}>
-          اشترك
+          احجز موعدك
         </Link>
       </nav>
 
@@ -221,7 +221,7 @@ export default function SexualHealth() {
             </h1>
 
             <p className={styles.heroLead}>
-              علاج متكامل بوصفة طبيب، وتتابع طبيبك متى ما احتجت.
+              علاج متكامل بوصفة طبيب، واستشارة عن بُعد في الوقت الذي تختاره من التقويم.
             </p>
 
             <p className={styles.heroSub}>
@@ -256,9 +256,10 @@ export default function SexualHealth() {
 
             <div className={styles.heroCtas}>
               <Link href="/sexualHealth/subscribe" className={styles.heroBtn}>
-                اشترك الآن
+                احجز موعدك
                 <span className={styles.heroBtnArr}>&larr;</span>
               </Link>
+              <a href="#plansSec" className={styles.heroBtnGhost}>اختر باقتك</a>
             </div>
 
             <div className={styles.heroTrust}>
@@ -459,7 +460,7 @@ export default function SexualHealth() {
         </div>
         <h2 className={styles.secTtl}>أربع خطوات — كلّها من بيتك</h2>
         <p className={styles.secSub}>
-          لا زيارات عيادة، لا مواعيد. تقييم سريع، وصفة من طبيب، وتوصيل سريع.
+          لا زيارات عيادة. تقييم سريع، موعد تختاره من التقويم، وصفة من طبيب، وتوصيل سريع.
         </p>
 
         <div className={styles.howSteps}>
@@ -472,9 +473,9 @@ export default function SexualHealth() {
           </div>
           <div className={styles.howStep}>
             <div className={styles.howStepNum}>٢</div>
-            <h3 className={styles.howStepTtl}>مراجعة طبيب</h3>
+            <h3 className={styles.howStepTtl}>موعد في الوقت الذي تختاره</h3>
             <p className={styles.howStepDesc}>
-              طبيب مرخّص يراجع ملفّك خلال ٢٤ ساعة، ويحدّد العلاج والجرعة المناسبة لك.
+              اختر اليوم والوقت من التقويم. استشارة عن بُعد مدتها ٣٠ دقيقة يراجع فيها طبيب مرخّص ملفّك ويحدّد العلاج والجرعة.
             </p>
           </div>
           <div className={styles.howStep}>
@@ -1113,10 +1114,10 @@ export default function SexualHealth() {
           </div>
           <h2 className={styles.ctaTtl}>استعِد ثقتك — بدون حرج، من بيتك</h2>
           <p className={styles.ctaSub}>
-            ابدأ التقييم الآن. الإجابات مشفّرة، ولا تتم مشاركتها مع أحد غير طبيبك المعالج.
+            ابدأ التقييم واختر موعدك من التقويم. الإجابات مشفّرة، ولا تتم مشاركتها مع أحد غير طبيبك المعالج.
           </p>
           <Link href="/sexualHealth/subscribe" className={styles.ctaBtn}>
-            اشترك الآن
+            احجز موعدك
             <span className={styles.ctaBtnArr}>&larr;</span>
           </Link>
           <p className={styles.ctaFoot}>

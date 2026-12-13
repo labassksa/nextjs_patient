@@ -10,6 +10,25 @@ import s from "./landing.module.css";
 /* ─── B2C PACKAGES ─── */
 const packages = [
   {
+    id: "womens",
+    name: "صحة المرأة",
+    hook: "تكيّس المبايض، انقطاع الطمث، والهرمونات",
+    desc: "استشارية مختصّة تتابعك كل شهر، مع تقييم قبل الزيارة وتقرير حالتك ودليلك التثقيفي",
+    price: "١٦٩٩ ريال",
+    priceSub: "/ ٦ أشهر",
+    badge: "د. سارة الشهري",
+    features: [
+      "استشارة كل شهر مع استشارية الغدد الصمّاء",
+      "محادثة مباشرة مع الطبيبة بين المواعيد",
+      "موعد من التقويم وتأكيد عبر واتساب",
+      "أو استشارة واحدة بـ٤٥٠ ريال",
+    ],
+    cta: "ابدئي الآن",
+    href: "/womensHealth",
+    icon: "/icons/widgets/icon-women.svg",
+    gradient: "pkgGradWomen",
+  },
+  {
     id: "vitamins",
     name: "فيتامينات ومعادن",
     hook: "تعب مستمر؟ تساقط شعر؟",
@@ -123,9 +142,9 @@ const b2bStats = [
 ];
 
 /* ─── PARTNER LOGOS (marquee — duplicated for infinite scroll) ─── */
-const logos = [
+const logos: { src: string; alt: string; href?: string }[] = [
   { src: "/partnersLogos/logo-2.svg", alt: "شريك" },
-  { src: "/partnersLogos/unnamed.webp", alt: "شريك" },
+  { src: "/partnersLogos/unnamed.webp", alt: "صيدلية غاية", href: "https://ghayaonline.com/ar" },
   { src: "/partnersLogos/retailer_1352_2021032112143184752.jpg", alt: "شريك" },
   { src: "/partnersLogos/alshafi.png", alt: "صيدليات الشافي" },
 ];
@@ -460,6 +479,16 @@ export default function LandingPage() {
                       <Image src="/icons/widgets/icon-fat-clear.svg" alt={pkg.name} width={52} height={52} />
                     </div>
                   </div>
+                ) : pkg.id === "womens" ? (
+                  <div className={s.sexViz}>
+                    <div className={s.sexRing} />
+                    <div className={s.sexRing2} />
+                    <div className={s.sexOrbitTrack}><div className={s.sexDot} /></div>
+                    <div className={s.sexOrbitTrack2}><div className={s.sexDot2} /></div>
+                    <div className={s.sexIconFloat}>
+                      <Image src="/icons/widgets/icon-women.svg" alt={pkg.name} width={52} height={52} />
+                    </div>
+                  </div>
                 ) : pkg.id === "general" ? (
                   <div className={s.genViz}>
                     <div className={s.genRing} />
@@ -624,16 +653,33 @@ export default function LandingPage() {
 
         <div className={s.logoWrap}>
           <div className={s.logoTrack}>
-            {marqueeLogos.map((logo, i) => (
-              <Image
-                key={i}
-                src={logo.src}
-                alt={logo.alt}
-                width={120}
-                height={50}
-                className={s.partnerLogo}
-              />
-            ))}
+            {marqueeLogos.map((logo, i) => {
+              const img = (
+                <Image
+                  src={logo.src}
+                  alt={logo.alt}
+                  width={120}
+                  height={50}
+                  className={s.partnerLogo}
+                />
+              );
+              if (!logo.href) return <span key={i} className={s.partnerItem}>{img}</span>;
+              // Only the first copy is keyboard-focusable; the marquee duplicates are skipped.
+              const isDuplicate = i >= logos.length;
+              return (
+                <a
+                  key={i}
+                  href={logo.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${s.partnerItem} ${s.partnerLink}`}
+                  tabIndex={isDuplicate ? -1 : undefined}
+                  aria-hidden={isDuplicate || undefined}
+                >
+                  {img}
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>

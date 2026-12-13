@@ -147,6 +147,8 @@
 .pkgGradOb { background: linear-gradient(145deg, #e6f5d0 0%, #eef8de 50%, #f5fbec 100%); }
 .pkgGradSex { background: linear-gradient(145deg, #e0f2d0 0%, #eaf6dc 50%, #f2faec 100%); }
 .pkgGradGen { background: linear-gradient(145deg, #d8f5f2 0%, #e6f9f7 50%, #f2fcfb 100%); }
+.pkgGradWomen { background: linear-gradient(145deg, #fbe4ec 0%, #fdf0f5 50%, #f2faed 100%); }
+.pkgGradWomen .pkgBadge { color: #B23A63; background: rgba(224,82,127,0.15); }
 .pkgIconWrap { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.3); display: grid; place-items: center; margin-bottom: 12px; backdrop-filter: blur(4px); }
 .pkgGradSex .pkgIconWrap { background: rgba(126,217,87,0.15); }
 .pkgGradGen .pkgIconWrap { background: rgba(255,255,255,0.15); }
@@ -210,8 +212,13 @@
 /* PARTNER LOGOS — MARQUEE */
 .logoWrap { overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%); mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%); margin-top: 8px; }
 .logoTrack { display: flex; align-items: center; gap: 56px; width: max-content; animation: marquee 26s linear infinite; padding: 16px 0; }
-.partnerLogo { height: 46px; width: auto; object-fit: contain; flex-shrink: 0; filter: none; opacity: 0.9; transition: opacity 0.3s; }
+.logoWrap:hover .logoTrack, .logoWrap:focus-within .logoTrack, .logoWrap:active .logoTrack { animation-play-state: paused; }
+.partnerItem { display: flex; align-items: center; flex-shrink: 0; }
+.partnerLogo { height: 46px; width: auto; object-fit: contain; flex-shrink: 0; filter: none; opacity: 0.9; transition: opacity 0.3s, transform 0.3s; }
 .partnerLogo:hover { opacity: 1; }
+.partnerLink { cursor: pointer; border-radius: 10px; outline: none; }
+.partnerLink:hover .partnerLogo, .partnerLink:focus-visible .partnerLogo { opacity: 1; transform: scale(1.08); }
+.partnerLink:focus-visible { box-shadow: 0 0 0 2px #7ED957; }
 
 /* TESTIMONIALS */
 .testGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }

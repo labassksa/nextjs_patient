@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { PaymentMethodEnum } from "../../../../types/paymentMethods";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import { heldAppointmentPayload } from "@/utils/appointmentHold";
 
 interface PaymentButtonProps {
   method: string;
@@ -251,6 +252,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           CallBackUrl: "https://labass.sa/success",
           ErrorUrl: "https://labass.sa/error",
           consultationType,
+          ...heldAppointmentPayload(),
         },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -318,6 +320,28 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           localStorage.setItem("obesityConsultationId", consultationId.toString());
           router.push(`/obesitySurvey?consultationId=${consultationId}`);
         }
+        return;
+      }
+
+      // Women's health single consultation: survey + preferred appointment were
+      // collected before payment. Hand them to the backend, then continue as usual.
+      if (consultationType === "womensHealth") {
+        const stored = localStorage.getItem("womensHealthSurveyData");
+        const token = localStorage.getItem("labass_token");
+        if (stored && token) {
+          try {
+            await axios.post(
+              `${apiUrl}/consultations/${consultationId}/womens-health-survey`,
+              JSON.parse(stored),
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+          } catch (err) {
+            console.error("Error submitting stored women's health survey:", err);
+          }
+        }
+        localStorage.removeItem("womensHealthSurveyData");
+        localStorage.removeItem("consultationType");
+        router.push(`/patientSelection?consultationId=${consultationId}`);
         return;
       }
 

@@ -17,6 +17,7 @@ const bundleConsultationTypeMap: Record<string, string> = {
   "vitamins":                 "vitamins",
   "obesityProgram":          "obesity",
   "sexualHealth":            "sexualHealth",
+  "womensHealth":             "womensHealth",
 };
 
 interface MySubscription {

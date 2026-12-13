@@ -17,6 +17,7 @@ const CONSULTATION_PRICES: Record<string, number> = {
   obesity: 89,
   sickleave: 49,
   psychiatric: 49,
+  womensHealth: 450,
 };
 
 const PaymentClient: React.FC = () => {

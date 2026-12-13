@@ -5,6 +5,7 @@ import { PaymentMethodEnum } from "@/types/paymentMethods";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import s from "../../payment.module.css";
+import { heldAppointmentPayload } from "@/utils/appointmentHold";
 
 interface PaymentButtonProps {
   method: string;
@@ -117,6 +118,8 @@ const SubscriptionPaymentButton: React.FC<PaymentButtonProps> = ({
           promoCode,
           surveyAnswers,
           ...(referralCode ? { referralCode } : {}),
+          // scheduled consultation hold made in the women's health flow (confirmed by the webhook)
+          ...heldAppointmentPayload(),
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );

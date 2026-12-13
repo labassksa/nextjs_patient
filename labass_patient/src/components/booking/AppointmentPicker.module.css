@@ -1,0 +1,40 @@
+/* Shared appointment picker (clone of the Rakha booking wizard's "Select time" step).
+   Self-contained palette so it renders the same inside any flow (women's health, sexual health). */
+
+.rk {
+  --ink: #173404; --muted: #55624D; --line: rgba(23,52,4,0.12); --greenTint: #F4F9EB;
+  min-width: 0; max-width: 100%; direction: rtl; font-family: inherit; color: var(--ink);
+}
+.rk, .rk * { box-sizing: border-box; }
+.rk button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.rkDays { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -ms-overflow-style: none; }
+.rkDays::-webkit-scrollbar { display: none; }
+.rkDay { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; padding: 10px 0; border-radius: 16px; border: 1px solid var(--line); background: #ffffff; font: inherit; color: var(--ink); cursor: pointer; transition: background-color 0.15s, color 0.15s; line-height: 1.2; }
+.rkDay:hover { background: var(--greenTint); }
+.rkDayOn, .rkDayOn:hover { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+.rkDayClosed { border-style: dashed; color: var(--muted); }
+.rkDayOn.rkDayClosed { color: #ffffff; }
+.rkWd { font-size: 12px; opacity: 0.8; }
+.rkNum { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.rkStrike { text-decoration: line-through; text-decoration-thickness: 1px; }
+.rkClosedTag { margin-top: 2px; font-size: 10px; letter-spacing: 0.02em; opacity: 0.8; }
+.rkMeta { margin: 16px 0 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+.rkMetaOpen { font-weight: 600; color: var(--ink); }
+.rkMetaClosed { font-weight: 600; color: #dc2626; }
+.rkBody { margin-top: 16px; min-height: 160px; }
+.rkLoading { display: flex; align-items: center; gap: 8px; padding: 40px 0; font-size: 14px; color: var(--muted); }
+.rkSpin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--ink); animation: rkSpin 0.8s linear infinite; }
+@keyframes rkSpin { to { transform: rotate(360deg); } }
+.rkEmpty { border: 1px dashed var(--line); border-radius: 16px; padding: 32px; text-align: center; display: grid; gap: 4px; }
+.rkEmpty b { font-weight: 600; color: var(--ink); font-size: 15px; }
+.rkEmpty span { font-size: 14px; color: var(--muted); }
+.rkGroups { display: grid; gap: 24px; }
+.rkGroupTtl { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.rkGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rkSlot { height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #ffffff; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; transition: border-color 0.15s, background-color 0.15s; }
+.rkSlot:hover { border-color: #a3a3a3; }
+.rkSlotOn, .rkSlotOn:hover { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+@media (min-width: 640px) { .rkGrid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 900px) { .rkGrid { grid-template-columns: repeat(5, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .rk * { animation: none !important; transition: none !important; } }
