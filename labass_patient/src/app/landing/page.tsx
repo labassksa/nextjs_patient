@@ -142,9 +142,9 @@ const b2bStats = [
 ];
 
 /* ─── PARTNER LOGOS (marquee — duplicated for infinite scroll) ─── */
-const logos = [
+const logos: { src: string; alt: string; href?: string }[] = [
   { src: "/partnersLogos/logo-2.svg", alt: "شريك" },
-  { src: "/partnersLogos/unnamed.webp", alt: "شريك" },
+  { src: "/partnersLogos/unnamed.webp", alt: "صيدلية غاية", href: "https://ghayaonline.com/ar" },
   { src: "/partnersLogos/retailer_1352_2021032112143184752.jpg", alt: "شريك" },
   { src: "/partnersLogos/alshafi.png", alt: "صيدليات الشافي" },
 ];
@@ -653,16 +653,33 @@ export default function LandingPage() {
 
         <div className={s.logoWrap}>
           <div className={s.logoTrack}>
-            {marqueeLogos.map((logo, i) => (
-              <Image
-                key={i}
-                src={logo.src}
-                alt={logo.alt}
-                width={120}
-                height={50}
-                className={s.partnerLogo}
-              />
-            ))}
+            {marqueeLogos.map((logo, i) => {
+              const img = (
+                <Image
+                  src={logo.src}
+                  alt={logo.alt}
+                  width={120}
+                  height={50}
+                  className={s.partnerLogo}
+                />
+              );
+              if (!logo.href) return <span key={i} className={s.partnerItem}>{img}</span>;
+              // Only the first copy is keyboard-focusable; the marquee duplicates are skipped.
+              const isDuplicate = i >= logos.length;
+              return (
+                <a
+                  key={i}
+                  href={logo.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${s.partnerItem} ${s.partnerLink}`}
+                  tabIndex={isDuplicate ? -1 : undefined}
+                  aria-hidden={isDuplicate || undefined}
+                >
+                  {img}
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>
