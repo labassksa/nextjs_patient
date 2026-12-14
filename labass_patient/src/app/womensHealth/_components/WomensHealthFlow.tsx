@@ -15,7 +15,7 @@ import {
 } from "../_data/survey";
 import {
   BUNDLE_TYPE, CONSULTATION_TYPE, PROGRAM_MONTHS, PROGRAM_PRICE, PROGRAM_CONSULTATIONS, PROGRAM_INTERVAL_DAYS,
-  PROGRAM_MONTHLY_EQUIV, SINGLE_PRICE, SINGLE_MINUTES, UPGRADE_WINDOW_DAYS, UPGRADE_REMAINDER, PlanKey, ar, arPrice,
+  PROGRAM_MONTHLY_EQUIV, SINGLE_PRICE, SINGLE_MINUTES, FOLLOWUP_MINUTES, UPGRADE_WINDOW_DAYS, UPGRADE_REMAINDER, PlanKey, ar, arPrice,
 } from "../_data/pricing";
 
 /* ───────────────────────── step model ───────────────────────── */
@@ -448,11 +448,11 @@ export default function WomensHealthFlow() {
             <div className={`${s.plan} ${plan === "program" ? s.planOn : ""}`} onClick={() => setPlan("program")} role="radio" aria-checked={plan === "program"}>
               <span className={s.planBadge}>الأكثر طلباً</span>
               <h3 className={s.planName}>برنامج صحة المرأة ({num(PROGRAM_MONTHS)} أشهر)</h3>
-              <p className={s.planSub}>استشارة كل شهر، ومحادثة مباشرة مع الطبيبة بين المواعيد</p>
+              <p className={s.planSub}>متابعات حسب خطتك، ومحادثة مباشرة مع الطبيبة بين المواعيد</p>
               <div className={s.planPrice}><span className={s.planNum}>{arPrice(bundle?.price ?? PROGRAM_PRICE)}</span><span className={s.planCur}>ريال</span></div>
               <div className={s.planPer}>يعادل {arPrice(PROGRAM_MONTHLY_EQUIV)} ريال شهرياً، سعر إطلاق لفترة محدودة</div>
               <ul className={s.planFeat}>
-                <li>استشارة أولى ومتابعات عن بُعد خلال ستة أشهر حسب ما تحدده الطبيبة</li>
+                <li>استشارة أولى (٣٠ دقيقة) ومتابعات (١٥ دقيقة) خلال ستة أشهر حسب ما تحدده الطبيبة</li>
                 <li>محادثة آمنة غير محدودة مع د. سارة بين الزيارات</li>
                 <li>إدارة الوصفات، بما فيها العلاج الهرموني وأدوية الوزن عند الحاجة</li>
                 <li>تنسيق التحاليل ومراجعة النتائج</li>
@@ -593,7 +593,7 @@ export default function WomensHealthFlow() {
               </div>
               <div className={s.sumDivider} />
               <div className={s.sumItem}>
-                <div>{planTitle}<small>{plan === "program" ? `${num(PROGRAM_CONSULTATIONS)} استشارات · الأولى ${num(SLOT_MINUTES)} دقيقة` : `${num(SLOT_MINUTES)} دقيقة`}</small></div>
+                <div>{planTitle}<small>{plan === "program" ? `الأولى ${num(SLOT_MINUTES)} دقيقة، والمتابعات ${num(FOLLOWUP_MINUTES)} دقيقة` : `${num(SLOT_MINUTES)} دقيقة`}</small></div>
                 <div>{arPrice(planPrice)} ريال</div>
               </div>
               <div className={s.sumDivider} />

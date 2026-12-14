@@ -502,3 +502,15 @@
 .page[data-design="5"] .symChip:hover { border-color: var(--rose); color: var(--roseDeep); }
 @media (max-width: 960px) { .focusGrid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .focusGrid { grid-template-columns: 1fr; } .symChip { font-size: 12.5px; padding: 8px 12px; } .heroCenter .heroH1 { font-size: 36px; } }
+
+
+/* ───────── DOCTOR BIO ───────── */
+.docLean { align-items: flex-start; max-width: 860px; }
+.docCreds, .docAreas { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; font-size: 14px; color: var(--ink); line-height: 1.7; }
+.docCreds li::before { content: "◆"; color: var(--rose); font-size: 9px; margin-left: 8px; vertical-align: middle; }
+.docSubTtl { display: block; font-size: 13px; font-weight: 800; color: var(--roseDeep); margin: 4px 0 8px; letter-spacing: 0.02em; }
+.docAreas { grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.docAreas li::before { content: "✓"; color: var(--ink2); font-weight: 800; margin-left: 8px; }
+.docLean .docText { color: var(--muted); font-size: 14.5px; }
+.page[data-design="4"] .docCreds li::before, .page[data-design="4"] .docAreas li::before { color: #1d2a16; }
+@media (max-width: 560px) { .docAreas { grid-template-columns: 1fr; } }

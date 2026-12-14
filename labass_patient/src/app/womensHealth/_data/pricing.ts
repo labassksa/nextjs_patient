@@ -12,6 +12,7 @@ export const PROGRAM_MONTHLY_EQUIV = Math.round(PROGRAM_PRICE / PROGRAM_MONTHS);
 
 export const SINGLE_PRICE = 450;
 export const SINGLE_MINUTES = 30;
+export const FOLLOWUP_MINUTES = 15;
 export const UPGRADE_WINDOW_DAYS = 14;
 export const UPGRADE_REMAINDER = PROGRAM_PRICE - SINGLE_PRICE; // 1249
 
