@@ -1,32 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import s from "./womensHealth.module.css";
-import { HeroGlow, FocusArt } from "./_components/Art";
+import { HeroGlow } from "./_components/Art";
 import { PROGRAM_PRICE, PROGRAM_MONTHLY_EQUIV, SINGLE_PRICE, SINGLE_MINUTES, FOLLOWUP_MINUTES, UPGRADE_WINDOW_DAYS, UPGRADE_REMAINDER, ar, arPrice } from "./_data/pricing";
 
 const BOOK = "/womensHealth/subscribe";
 
-/* Five visual directions for review on staging: ?design=1..5 (remembered per browser). */
-const DESIGNS = [
-  { n: 1, name: "وردي ناعم" },
-  { n: 2, name: "حديقة لاباس" },
-  { n: 3, name: "تحريري داكن" },
-  { n: 4, name: "هادئ، على نمط The Elm" },
-  { n: 5, name: "رسوم توضيحية" },
-];
-
 /* Dr. Sara's brief (Dec 10): booking first, then "choose what suits you", and as little text as possible. */
 
-/* Symptom-led hooks, one per design, all women's health. */
-const HOOKS: Record<number, { h1: string; accent: string; sub: string }> = {
-  1: { h1: "هبّات ساخنة؟ دورة غير منتظمة؟", accent: "نوم متقطّع؟", sub: "أعراض لها سبب هرموني، ولها علاج. استشارية صحة المرأة تتابعك عن بُعد، في موعد يناسبك." },
-  2: { h1: "دورتك غير منتظمة؟", accent: "شعر زائد أو حب شباب؟", sub: "قد يكون السبب تكيّس المبايض. تقييم قصير، ثم استشارة مع استشارية صحة المرأة وخطة حسب أولويتك." },
-  3: { h1: "تعرّق ليلي، أرق،", accent: "وتقلّب مزاج؟", sub: "ما تمرّين به حقيقي، وليس عليكِ احتماله. خطة علاج تُقاس بالأرقام، ومتابعة منتظمة مع استشارية صحة المرأة." },
-  4: { h1: "أعراضك حقيقية.", accent: "ولها حل.", sub: "هبّات، أرق، جفاف، دورة مضطربة، أو صعوبة حمل. استشارية صحة المرأة تسمعك، وتتابعك عن بُعد." },
-  5: { h1: "ما الذي", accent: "تشعرين به؟", sub: "اختاري عرضك وابدئي من هناك. استشارة عن بُعد مع استشارية صحة المرأة، في موعد يناسبك." },
-};
+const HOOK = { h1: "هبّات ساخنة؟ دورة غير منتظمة؟", accent: "نوم متقطّع؟", sub: "أعراض لها سبب هرموني، ولها علاج. استشارية صحة المرأة تتابعك عن بُعد، في موعد يناسبك." };
 
 /* Tappable symptoms; each pre-selects the matching track in the booking flow. */
 const symptoms: { t: string; track: "menopause" | "pcos" | "hormonal" }[] = [
@@ -46,10 +29,16 @@ const symptoms: { t: string; track: "menopause" | "pcos" | "hormonal" }[] = [
 
 /* Symptom clusters instead of diagnosis names. */
 const focus = [
-  { key: "menopause" as const, title: "هبّات، أرق، وتقلّب مزاج", text: "غالباً ما حول انقطاع الطمث. نقيس أعراضك ونختار العلاج المناسب، هرمونياً أو غير هرموني.", en: "انقطاع الطمث" },
-  { key: "pcos" as const, title: "دورة مضطربة، شعر زائد، ووزن", text: "غالباً تكيّس المبايض. خطة حسب أولويتك: الدورة، البشرة والشعر، الوزن، أو الحمل.", en: "تكيّس المبايض" },
-  { key: "hormonal" as const, title: "نزيف غزير، أعراض قبل الدورة، وغدة", text: "اضطرابات هرمونية لها سبب واضح وعلاج. تقييم منظّم ثم خطة.", en: "الهرمونات" },
+  { key: "menopause" as const, icon: "moon", title: "هبّات، أرق، وتقلّب مزاج", text: "غالباً ما حول انقطاع الطمث. نقيس أعراضك ونختار العلاج المناسب، هرمونياً أو غير هرموني.", chips: ["هبّات ساخنة", "تعرّق ليلي", "جفاف"] },
+  { key: "pcos" as const, icon: "cycle", title: "دورة مضطربة، شعر زائد، ووزن", text: "غالباً تكيّس المبايض. خطة حسب أولويتك: الدورة، البشرة والشعر، الوزن، أو الحمل.", chips: ["دورة غير منتظمة", "حب شباب", "صعوبة حمل"] },
+  { key: "hormonal" as const, icon: "wave", title: "نزيف غزير، أعراض قبل الدورة، وغدة", text: "اضطرابات هرمونية لها سبب واضح وعلاج. تقييم منظّم ثم خطة.", chips: ["نزيف غزير", "أعراض ما قبل الدورة", "تعب وغدة"] },
 ];
+
+const ICONS: Record<string, JSX.Element> = {
+  moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,
+  cycle: (<><circle cx="12" cy="12" r="8" /><path d="M12 4v3M12 17v3M4 12h3M17 12h3" /><circle cx="12" cy="12" r="2.5" /></>),
+  wave: <path d="M3 14c2.5-4 5-4 7.5 0s5 4 7.5 0 3-4 3 0" />,
+};
 
 /* What the six-month program includes (Dr. Sara, Dec 12), modelled on the reference program page. */
 const includes = [
@@ -74,26 +63,8 @@ const faq = [
 ];
 
 export default function WomensHealth() {
-  const [design, setDesign] = useState(1);
-  useEffect(() => {
-    try {
-      const q = Number(new URLSearchParams(window.location.search).get("design"));
-      const saved = Number(localStorage.getItem("whDesign"));
-      setDesign(q >= 1 && q <= 5 ? q : saved >= 1 && saved <= 5 ? saved : 1);
-    } catch { /* ignore */ }
-  }, []);
-  const pickDesign = (n: number) => {
-    setDesign(n);
-    try {
-      localStorage.setItem("whDesign", String(n));
-      const u = new URL(window.location.href); u.searchParams.set("design", String(n)); window.history.replaceState({}, "", u.toString());
-    } catch { /* ignore */ }
-  };
-
-  const hook = HOOKS[design] ?? HOOKS[1];
-
   return (
-    <div dir="rtl" className={s.page} data-design={design}>
+    <div dir="rtl" className={s.page}>
       <div className={s.lic}>شركة سعودية مرخّصة من وزارة الصحة &middot; ترخيص رقم 1400055938</div>
 
       <div className={s.wrap}>
@@ -112,8 +83,8 @@ export default function WomensHealth() {
         <HeroGlow />
         <div className={`${s.wrap} ${s.heroCenter}`}>
           <span className={s.eyebrow}>د. سارة الشهري، استشارية صحة المرأة</span>
-          <h1 className={s.heroH1}>{hook.h1} <span className={s.roseWord}>{hook.accent}</span></h1>
-          <p className={s.lead}>{hook.sub}</p>
+          <h1 className={s.heroH1}>{HOOK.h1} <span className={s.roseWord}>{HOOK.accent}</span></h1>
+          <p className={s.lead}>{HOOK.sub}</p>
           <div className={s.heroCtas}>
             <Link href={BOOK} className={s.heroBtn}>احجزي موعدك</Link>
             <a href="#plans" className={s.heroBtn2}>اختاري ما يناسبك</a>
@@ -187,15 +158,13 @@ export default function WomensHealth() {
           <div className={s.focusGrid}>
             {focus.map((f) => (
               <Link key={f.key} href={`${BOOK}?plan=program&track=${f.key}`} className={s.focusCard}>
-                <div className={s.focusImg}>
-                  <FocusArt kind={f.key} />
-                  <span className={s.focusTag}>{f.en}</span>
-                </div>
-                <div className={s.focusBody}>
-                  <h3 className={s.focusTtl}>{f.title}</h3>
-                  <p className={s.focusTxt}>{f.text}</p>
-                  <span className={s.focusCta}>ابدئي هذا المسار ←</span>
-                </div>
+                <span className={s.focusIcon} aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">{ICONS[f.icon]}</svg>
+                </span>
+                <h3 className={s.focusTtl}>{f.title}</h3>
+                <p className={s.focusTxt}>{f.text}</p>
+                <div className={s.chips}>{f.chips.map((c) => <span key={c} className={s.chip}>{c}</span>)}</div>
+                <span className={s.focusCta}>ابدئي هذا المسار ←</span>
               </Link>
             ))}
           </div>
@@ -269,14 +238,6 @@ export default function WomensHealth() {
           </div>
         </div>
       </section>
-
-      <div className={s.switcher} role="group" aria-label="نسخة التصميم">
-        <span className={s.switcherLbl}>التصميم</span>
-        {DESIGNS.map((d) => (
-          <button key={d.n} type="button" className={`${s.switchBtn} ${design === d.n ? s.switchOn : ""}`} aria-pressed={design === d.n} onClick={() => pickDesign(d.n)} title={d.name}>{ar(d.n)}</button>
-        ))}
-        <span className={s.switcherName}>{DESIGNS.find((d) => d.n === design)?.name}</span>
-      </div>
 
       <footer className={s.footer}>
         <span>لاباس</span>
