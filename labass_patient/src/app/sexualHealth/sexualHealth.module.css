@@ -340,3 +340,10 @@
   .artPanel { border-radius: 20px 20px 0 0; padding: 32px 22px 28px; max-height: 92vh; overflow-y: auto; }
   .artTitle { font-size: 20px; }
 }
+
+/* COPY VARIANT SWITCHER (review only) */
+.switcher { position: fixed; bottom: 16px; left: 16px; z-index: 50; display: flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid rgba(23,52,4,0.14); border-radius: 999px; padding: 6px 10px; box-shadow: 0 10px 30px -12px rgba(23,52,4,0.4); direction: rtl; font-family: 'Tajawal', system-ui, sans-serif; }
+.switcherLbl { font-size: 11.5px; font-weight: 700; color: #5a6b4c; margin-left: 4px; }
+.switchBtn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(23,52,4,0.14); background: #ffffff; font: inherit; font-weight: 800; font-size: 13px; color: #173404; cursor: pointer; }
+.switchOn { background: #173404; color: #fff; border-color: #173404; }
+.switcherName { font-size: 12px; font-weight: 700; color: #27500A; margin-right: 4px; white-space: nowrap; }

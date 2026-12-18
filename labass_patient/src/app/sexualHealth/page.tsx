@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import axios from "axios";
 import styles from "./sexualHealth.module.css";
+import { COPY, VARIANTS, type VariantId } from "./_data/copy";
 
 const blogArticles = [
   {
@@ -99,6 +100,24 @@ export default function SexualHealth() {
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "quarterly" | "annual" | "youth">("quarterly");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [openArticle, setOpenArticle] = useState<number | null>(null);
+  const [variant, setVariant] = useState<VariantId>(1);
+  useEffect(() => {
+    try {
+      const q = Number(new URLSearchParams(window.location.search).get("copy"));
+      const saved = Number(localStorage.getItem("shCopy"));
+      const pick = (n: number): n is VariantId => (VARIANTS as readonly number[]).includes(n);
+      setVariant(pick(q) ? q : pick(saved) ? saved : 1);
+    } catch { /* ignore */ }
+  }, []);
+  const pickVariant = (n: VariantId) => {
+    setVariant(n);
+    setOpenFaq(null);
+    try {
+      localStorage.setItem("shCopy", String(n));
+      const u = new URL(window.location.href); u.searchParams.set("copy", String(n)); window.history.replaceState({}, "", u.toString());
+    } catch { /* ignore */ }
+  };
+  const c = COPY[variant];
   const [prices, setPrices] = useState<Record<string, number | null>>({
     monthly: null,
     quarterly: null,
@@ -127,28 +146,7 @@ export default function SexualHealth() {
 
   const toggleFaq = (i: number) => setOpenFaq(openFaq === i ? null : i);
 
-  const faqItems = [
-    {
-      q: "هل هذه الأدوية أصلية أم مقلّدة؟",
-      a: "أصلية وبوصفة طبّية. Sildenafil و Tadalafil جنريك معتمد — نفس المادة الفعّالة في Viagra و Cialis، تصنيع شركات دوائية مرخّصة، ومسجّلة لدى هيئة الغذاء والدواء السعودية.",
-    },
-    {
-      q: "ماذا لو كنت أتناول دواء للضغط أو القلب؟",
-      a: "هذا بالضبط سبب وجود تقييم طبّي. بعض أدوية الضغط (خاصة النترات) تتعارض تعارضاً خطيراً مع PDE5. الطبيب يراجع كل أدويتك قبل الموافقة على الوصفة.",
-    },
-    {
-      q: "كم يستغرق وصول الطلبية؟",
-      a: "خلال ٤٨ ساعة داخل الرياض. الخدمة متوفّرة حالياً في الرياض فقط. التوصيل مجاني في كل الباقات.",
-    },
-    {
-      q: "هل يمكنني الإلغاء متى شئت؟",
-      a: "نعم. إلغاء فوري من التطبيق، بدون رسوم، بدون أسئلة. ضمان استرداد كامل خلال أوّل ٧ أيام إن لم تكن قد فتحت العبوة.",
-    },
-    {
-      q: "ماذا لو لم يعمل الدواء معي؟",
-      a: "طبيبك سيعدّل الجرعة أو يحوّلك لدواء آخر مجاناً. في بعض الحالات، ضعف الانتصاب يحتاج تقييماً أعمق (هرموني، قلبي) — طبيبك يوجّهك للخطوة التالية.",
-    },
-  ];
+  const faqItems = c.faq.items;
 
   const monthlyFeatures = [
     "تقييم طبّي كامل",
@@ -198,11 +196,11 @@ export default function SexualHealth() {
         <div className={styles.navMid}>
           <span className={styles.navLink}>الفيتامينات</span>
           <span className={styles.navLink}>إدارة الوزن</span>
-          <span className={`${styles.navLink} ${styles.navLinkActive}`}>الصحة الجنسية</span>
+          <span className={`${styles.navLink} ${styles.navLinkActive}`}>{c.nav.active}</span>
           <span className={styles.navLink}>المدوّنة</span>
         </div>
         <Link href="/sexualHealth/subscribe" className={styles.navCta}>
-          احجز موعدك
+          {c.nav.cta}
         </Link>
       </nav>
 
@@ -213,53 +211,53 @@ export default function SexualHealth() {
           <div>
             <div className={styles.heroEyebrow}>
               <span className={styles.heroEyebrowDot} />
-              الصحة الجنسية للرجل &middot; بسرّيّة تامّة
+              {c.hero.eyebrow}
             </div>
 
             <h1 className={styles.heroH1}>
-              الأداء اللي تبيه،<br/><span className={styles.dim}>بخصوصية تامة</span>
+              {c.hero.h1}<br/><span className={styles.dim}>{c.hero.h1Dim}</span>
             </h1>
 
             <p className={styles.heroLead}>
-              علاج متكامل بوصفة طبيب، واستشارة عن بُعد في الوقت الذي تختاره من التقويم.
+              {c.hero.lead}
             </p>
 
             <p className={styles.heroSub}>
-              ضعف الانتصاب، الالتهابات، سرعة القذف — احصل على تشخيص وعلاج شخصي من أطبّاء ذوي خبرة، بخصوصية تامّة.
+              {c.hero.sub}
             </p>
 
             <ul className={styles.heroBullets}>
               <li>
                 <span className={styles.hbCk}>&#10003;</span>
-                علاجات بوصفة طبّية لقدرة تحمّل أفضل وأطول
+                {c.hero.bullets[0]}
               </li>
               <li>
                 <span className={styles.hbCk}>&#10003;</span>
-                عمليّة خاصّة وسرّيّة — ١٠٠٪ أونلاين
+                {c.hero.bullets[1]}
               </li>
             </ul>
 
             <div className={styles.heroBadges}>
               <div className={`${styles.brandBadge} ${styles.bbSil}`}>
                 <div className={styles.bbDot} />
-                ضعف الانتصاب
+                {c.hero.conditions[0]}
               </div>
               <div className={`${styles.brandBadge} ${styles.bbTad}`}>
                 <div className={styles.bbDot} />
-                الالتهابات في المنطقة الحساسة
+                {c.hero.conditions[1]}
               </div>
               <div className={`${styles.brandBadge} ${styles.bbSil}`}>
                 <div className={styles.bbDot} />
-                سرعة القذف
+                {c.hero.conditions[2]}
               </div>
             </div>
 
             <div className={styles.heroCtas}>
               <Link href="/sexualHealth/subscribe" className={styles.heroBtn}>
-                احجز موعدك
+                {c.hero.cta}
                 <span className={styles.heroBtnArr}>&larr;</span>
               </Link>
-              <a href="#plansSec" className={styles.heroBtnGhost}>اختر باقتك</a>
+              <a href="#plansSec" className={styles.heroBtnGhost}>{c.hero.ctaGhost}</a>
             </div>
 
             <div className={styles.heroTrust}>
@@ -270,7 +268,7 @@ export default function SexualHealth() {
                 <div className={`${styles.heroAv} ${styles.heroAv4}`}>+</div>
               </div>
               <span className={styles.heroTrustTxt}>
-                <strong>٢٬٣٠٠+</strong> رجل بدأ علاجه مع لاباس
+                <strong>{c.hero.trustStrong}</strong> {c.hero.trust}
               </span>
             </div>
           </div>
@@ -396,27 +394,27 @@ export default function SexualHealth() {
 
       {/* ─── AVAILABILITY STRIP ─── */}
       <div className={styles.avail}>
-        <span className={styles.availTtl}>الحالات التي نعالجها عبر منصّة لاباس — بإشراف طبّي</span>
+        <span className={styles.availTtl}>{c.avail.title}</span>
         <div className={styles.availBrands}>
           <div className={styles.availBrand}>
             <div className={`${styles.availBrandMark} ${styles.abSil}`}>٠١</div>
             <div>
-              <div className={styles.availBrandNm}>ضعف الانتصاب</div>
-              <div className={styles.availBrandSub}>تشخيص وعلاج بوصفة طبّية</div>
+              <div className={styles.availBrandNm}>{c.avail.items[0].name}</div>
+              <div className={styles.availBrandSub}>{c.avail.items[0].sub}</div>
             </div>
           </div>
           <div className={styles.availBrand}>
             <div className={`${styles.availBrandMark} ${styles.abTad}`}>٠٢</div>
             <div>
-              <div className={styles.availBrandNm}>الالتهابات في المنطقة الحساسة</div>
-              <div className={styles.availBrandSub}>تقييم ووصف العلاج المناسب</div>
+              <div className={styles.availBrandNm}>{c.avail.items[1].name}</div>
+              <div className={styles.availBrandSub}>{c.avail.items[1].sub}</div>
             </div>
           </div>
           <div className={styles.availBrand}>
             <div className={`${styles.availBrandMark} ${styles.abSil}`}>٠٣</div>
             <div>
-              <div className={styles.availBrandNm}>سرعة القذف</div>
-              <div className={styles.availBrandSub}>خطّة علاج شخصية ومتابعة</div>
+              <div className={styles.availBrandNm}>{c.avail.items[2].name}</div>
+              <div className={styles.availBrandSub}>{c.avail.items[2].sub}</div>
             </div>
           </div>
         </div>
@@ -426,7 +424,7 @@ export default function SexualHealth() {
       <section className={styles.strip}>
         <div className={styles.stripHead}>
           <h2 className={styles.stripTtl}>
-            مشكلة شائعة أكثر مما يُظنّ
+            {c.stats.title}
           </h2>
           <span className={styles.stripSrc}>
             المصدر: Arab J Urology، J Sex Medicine، Cureus
@@ -435,19 +433,19 @@ export default function SexualHealth() {
         <div className={styles.stripGrid}>
           <div className={styles.stripStat}>
             <div className={styles.stripNum}>٤٠<sup>%</sup></div>
-            <div className={styles.stripDesc}>من الرجال العرب فوق ٤٠ سنة يعانون من درجة من ضعف الانتصاب</div>
+            <div className={styles.stripDesc}>{c.stats.items[0]}</div>
           </div>
           <div className={styles.stripStat}>
             <div className={styles.stripNum}>٨٦<sup>%</sup></div>
-            <div className={styles.stripDesc}>من مرضى السكّر من النوع الثاني يعانون من ضعف انتصاب بدرجة ما</div>
+            <div className={styles.stripDesc}>{c.stats.items[1]}</div>
           </div>
           <div className={styles.stripStat}>
             <div className={styles.stripNum}>٢٨<sup>%</sup></div>
-            <div className={styles.stripDesc}>فقط من المصابين يفتحون الموضوع مع طبيبهم</div>
+            <div className={styles.stripDesc}>{c.stats.items[2]}</div>
           </div>
           <div className={styles.stripStat}>
             <div className={styles.stripNum}>٦٦<sup>%</sup></div>
-            <div className={styles.stripDesc}>نسبة التحسّن مع Sildenafil في التجارب السريرية الكبرى</div>
+            <div className={styles.stripDesc}>{c.stats.items[3]}</div>
           </div>
         </div>
       </section>
@@ -456,42 +454,21 @@ export default function SexualHealth() {
       <section className={styles.how}>
         <div className={styles.secEyebrow}>
           <span className={styles.secEyebrowDot} />
-          كيف يعمل البرنامج
+          {c.how.eyebrow}
         </div>
-        <h2 className={styles.secTtl}>أربع خطوات — كلّها من بيتك</h2>
+        <h2 className={styles.secTtl}>{c.how.title}</h2>
         <p className={styles.secSub}>
-          لا زيارات عيادة. تقييم سريع، موعد تختاره من التقويم، وصفة من طبيب، وتوصيل سريع.
+          {c.how.sub}
         </p>
 
         <div className={styles.howSteps}>
-          <div className={`${styles.howStep} ${styles.howStepActive}`}>
-            <div className={styles.howStepNum}>١</div>
-            <h3 className={styles.howStepTtl}>تقييم طبّي</h3>
-            <p className={styles.howStepDesc}>
-              ٢٠ سؤالاً عن حالتك الصحّية والسوابق الدوائية والأعراض — ٤ دقائق.
-            </p>
-          </div>
-          <div className={styles.howStep}>
-            <div className={styles.howStepNum}>٢</div>
-            <h3 className={styles.howStepTtl}>موعد في الوقت الذي تختاره</h3>
-            <p className={styles.howStepDesc}>
-              اختر اليوم والوقت من التقويم. استشارة عن بُعد مدتها ٣٠ دقيقة يراجع فيها طبيب مرخّص ملفّك ويحدّد العلاج والجرعة.
-            </p>
-          </div>
-          <div className={styles.howStep}>
-            <div className={styles.howStepNum}>٣</div>
-            <h3 className={styles.howStepTtl}>توصيل سريع</h3>
-            <p className={styles.howStepDesc}>
-              يوصلك طلبك خلال ٤٨ ساعة داخل الرياض.
-            </p>
-          </div>
-          <div className={styles.howStep}>
-            <div className={styles.howStepNum}>٤</div>
-            <h3 className={styles.howStepTtl}>استشر الطبيب ٢٤ ساعة في أي وقت</h3>
-            <p className={styles.howStepDesc}>
-              تواصل مع طبيبك عبر المحادثة لتعديل الجرعة أو الردّ على أي سؤال — بدون رسوم إضافية.
-            </p>
-          </div>
+          {c.how.steps.map((st, i) => (
+            <div key={i} className={`${styles.howStep} ${i === 0 ? styles.howStepActive : ""}`}>
+              <div className={styles.howStepNum}>{["١", "٢", "٣", "٤"][i]}</div>
+              <h3 className={styles.howStepTtl}>{st.title}</h3>
+              <p className={styles.howStepDesc}>{st.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -499,11 +476,11 @@ export default function SexualHealth() {
       <section className={styles.treats}>
         <div className={styles.secEyebrow}>
           <span className={styles.secEyebrowDot} />
-          الحالات التي نعالجها
+          {c.treats.eyebrow}
         </div>
-        <h2 className={styles.secTtl}>ثلاث حالات — نعالجها من بيتك</h2>
+        <h2 className={styles.secTtl}>{c.treats.title}</h2>
         <p className={styles.secSub}>
-          تقييم طبّي دقيق، تشخيص من طبيب مرخّص، وعلاج مخصّص لحالتك — بخصوصية تامّة.
+          {c.treats.sub}
         </p>
 
         <div className={styles.treatsGrid}>
@@ -517,15 +494,15 @@ export default function SexualHealth() {
                   <circle cx="48" cy="44" r="14" fill="#ffffff" opacity="0.2" />
                 </svg>
               </div>
-              <h3 className={styles.treatNm}>ضعف الانتصاب</h3>
+              <h3 className={styles.treatNm}>{c.treats.items[0].name}</h3>
             </div>
-            <div className={styles.treatSub}>تشخيص وعلاج طبّي متكامل</div>
+            <div className={styles.treatSub}>{c.treats.items[0].sub}</div>
             <p className={styles.treatDesc}>
-              مشكلة شائعة تصيب أكثر من ٤٠٪ من الرجال فوق الأربعين. نوفّر تقييماً طبّياً شاملاً وعلاجاً بوصفة طبّية مناسبة لحالتك.
+              {c.treats.items[0].desc}
             </p>
             <div className={styles.treatMeta}>
-              <div className={styles.treatPill}>تقييم طبّي</div>
-              <div className={styles.treatPill}>وصفة مخصّصة</div>
+              <div className={styles.treatPill}>{c.treats.items[0].pills[0]}</div>
+              <div className={styles.treatPill}>{c.treats.items[0].pills[1]}</div>
             </div>
           </div>
 
@@ -539,15 +516,15 @@ export default function SexualHealth() {
                   <circle cx="48" cy="44" r="14" fill="#ffffff" opacity="0.2" />
                 </svg>
               </div>
-              <h3 className={styles.treatNm}>الالتهابات في المنطقة الحساسة</h3>
+              <h3 className={styles.treatNm}>{c.treats.items[1].name}</h3>
             </div>
-            <div className={styles.treatSub}>تقييم ووصف العلاج المناسب</div>
+            <div className={styles.treatSub}>{c.treats.items[1].sub}</div>
             <p className={styles.treatDesc}>
-              التهابات فطرية أو بكتيرية في المنطقة الحساسة. طبيبك يحدّد نوع الالتهاب ويصف العلاج المناسب — بدون حرج.
+              {c.treats.items[1].desc}
             </p>
             <div className={styles.treatMeta}>
-              <div className={styles.treatPill}>تشخيص دقيق</div>
-              <div className={styles.treatPill}>علاج موجّه</div>
+              <div className={styles.treatPill}>{c.treats.items[1].pills[0]}</div>
+              <div className={styles.treatPill}>{c.treats.items[1].pills[1]}</div>
             </div>
           </div>
 
@@ -561,15 +538,15 @@ export default function SexualHealth() {
                   <circle cx="48" cy="44" r="14" fill="#ffffff" opacity="0.2" />
                 </svg>
               </div>
-              <h3 className={styles.treatNm}>سرعة القذف</h3>
+              <h3 className={styles.treatNm}>{c.treats.items[2].name}</h3>
             </div>
-            <div className={styles.treatSub}>خطّة علاج شخصية ومتابعة</div>
+            <div className={styles.treatSub}>{c.treats.items[2].sub}</div>
             <p className={styles.treatDesc}>
-              من أكثر المشاكل الجنسية شيوعاً عند الرجال. طبيبك يضع لك خطّة علاج شخصية تشمل الأدوية والنصائح السلوكية.
+              {c.treats.items[2].desc}
             </p>
             <div className={styles.treatMeta}>
-              <div className={styles.treatPill}>علاج دوائي</div>
-              <div className={styles.treatPill}>إرشاد سلوكي</div>
+              <div className={styles.treatPill}>{c.treats.items[2].pills[0]}</div>
+              <div className={styles.treatPill}>{c.treats.items[2].pills[1]}</div>
             </div>
           </div>
         </div>
@@ -580,11 +557,11 @@ export default function SexualHealth() {
         <div style={{ paddingBottom: "10px" }}>
           <div className={styles.secEyebrow}>
             <span className={styles.secEyebrowDot} />
-            لماذا لاباس
+            {c.pillars.eyebrow}
           </div>
-          <h2 className={styles.secTtl}>خمس أسباب تختار البرنامج</h2>
+          <h2 className={styles.secTtl}>{c.pillars.title}</h2>
           <p className={styles.secSub}>
-            لأن الخصوصية ليست ترفاً — هي شرط أساسي لبرنامج علاج مثل هذا.
+            {c.pillars.sub}
           </p>
         </div>
 
@@ -657,8 +634,8 @@ export default function SexualHealth() {
                 <line x1="24" y1="26" x2="24" y2="28.5" stroke="#BCE1A4" strokeWidth="1.2" strokeLinecap="round" />
               </svg>
             </div>
-            <h4 className={styles.pillarTtl}>خصوصية تامّة</h4>
-            <p className={styles.pillarDesc}>رقم جوّالك لا يُشارَك، ودفعك يظهر &quot;Labass&quot; على البيان فقط.</p>
+            <h4 className={styles.pillarTtl}>{c.pillars.items[0].title}</h4>
+            <p className={styles.pillarDesc}>{c.pillars.items[0].desc}</p>
           </div>
 
           {/* 3. Authentic */}
@@ -670,8 +647,8 @@ export default function SexualHealth() {
                 <path d="M18 19.5 L22 23.5 L30 15.5" stroke="#BCE1A4" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
               </svg>
             </div>
-            <h4 className={styles.pillarTtl}>أصلي ومضمون</h4>
-            <p className={styles.pillarDesc}>جنريك معتمد — نفس المادة الفعّالة لـ Viagra و Cialis، بسعر أقلّ بكثير.</p>
+            <h4 className={styles.pillarTtl}>{c.pillars.items[1].title}</h4>
+            <p className={styles.pillarDesc}>{c.pillars.items[1].desc}</p>
           </div>
 
           {/* 4. Pricing */}
@@ -684,8 +661,8 @@ export default function SexualHealth() {
                 <circle cx="33" cy="15" r="1" fill="#4DA514" />
               </svg>
             </div>
-            <h4 className={styles.pillarTtl}>سعر ثابت، بلا مفاجآت</h4>
-            <p className={styles.pillarDesc}>اشتراك بسعر واضح، توصيل مجاني، ولا رسوم استشارة إضافية. ألغِ متى شئت.</p>
+            <h4 className={styles.pillarTtl}>{c.pillars.items[2].title}</h4>
+            <p className={styles.pillarDesc}>{c.pillars.items[2].desc}</p>
           </div>
 
           {/* 5. Consultation */}
@@ -699,8 +676,8 @@ export default function SexualHealth() {
                 <circle cx="30" cy="22" r="1.8" fill="#BCE1A4" />
               </svg>
             </div>
-            <h4 className={styles.pillarTtl}>استشر الطبيب ٢٤ ساعة</h4>
-            <p className={styles.pillarDesc}>تواصل مباشر مع طبيبك عبر المحادثة في أي وقت — بدون حجز، بدون انتظار، وبدون رسوم.</p>
+            <h4 className={styles.pillarTtl}>{c.pillars.items[3].title}</h4>
+            <p className={styles.pillarDesc}>{c.pillars.items[3].desc}</p>
           </div>
 
           {/* 6. Shipping */}
@@ -714,8 +691,8 @@ export default function SexualHealth() {
                 <rect x="14" y="21.5" width="7" height="5" rx="0.5" fill="#BCE1A4" />
               </svg>
             </div>
-            <h4 className={styles.pillarTtl}>توصيل سريع</h4>
-            <p className={styles.pillarDesc}>خلال ٤٨ ساعة داخل الرياض. توصيل مجاني على كل الباقات.</p>
+            <h4 className={styles.pillarTtl}>{c.pillars.items[4].title}</h4>
+            <p className={styles.pillarDesc}>{c.pillars.items[4].desc}</p>
           </div>
         </div>
       </section>
@@ -724,11 +701,11 @@ export default function SexualHealth() {
       <section id="plansSec" className={styles.plansSec}>
         <div className={styles.secEyebrow}>
           <span className={styles.secEyebrowDot} />
-          الباقات والأسعار
+          {c.plans.eyebrow}
         </div>
-        <h2 className={styles.secTtl}>اختر باقتك</h2>
+        <h2 className={styles.secTtl}>{c.plans.title}</h2>
         <p className={styles.secSub}>
-          كلما زادت المدة، زاد التوفير. جميع الباقات تشمل التقييم والوصفة والتوصيل — بدون رسوم إضافية.
+          {c.plans.sub}
         </p>
 
         <div className={styles.plansRow}>
@@ -755,7 +732,7 @@ export default function SexualHealth() {
               ))}
             </ul>
             <Link href="/sexualHealth/subscribe" className={styles.planCta}>
-              اشترك شهرياً
+              {c.plans.ctas.monthly}
               <span className={styles.planCtaArr}>&larr;</span>
             </Link>
           </div>
@@ -766,7 +743,7 @@ export default function SexualHealth() {
             onClick={() => setSelectedPlan("quarterly")}
           >
             <div className={styles.planRadio} />
-            <span className={styles.planPopBadge}>الأكثر طلباً &middot; وفّر ٢٠٪</span>
+            <span className={styles.planPopBadge}>{c.plans.popBadge}</span>
             <p className={styles.planName}>كل ٣ أشهر</p>
             <div className={styles.planPrice}>
               <span className={styles.planNum}>{prices.quarterly !== null ? prices.quarterly.toLocaleString("ar-SA") : "—"}</span>
@@ -784,7 +761,7 @@ export default function SexualHealth() {
               ))}
             </ul>
             <Link href="/sexualHealth/subscribe" className={styles.planCta}>
-              اشترك لـ ٣ أشهر
+              {c.plans.ctas.quarterly}
               <span className={styles.planCtaArr}>&larr;</span>
             </Link>
           </div>
@@ -813,7 +790,7 @@ export default function SexualHealth() {
               ))}
             </ul>
             <Link href="/sexualHealth/subscribe" className={styles.planCta}>
-              اشترك سنوياً
+              {c.plans.ctas.annual}
               <span className={styles.planCtaArr}>&larr;</span>
             </Link>
           </div>
@@ -842,7 +819,7 @@ export default function SexualHealth() {
               ))}
             </ul>
             <Link href="/sexualHealth/subscribe" className={styles.planCta}>
-              اشترك الآن
+              {c.plans.ctas.youth}
               <span className={styles.planCtaArr}>&larr;</span>
             </Link>
           </div>
@@ -853,11 +830,11 @@ export default function SexualHealth() {
       <section className={styles.test}>
         <div className={styles.secEyebrow}>
           <span className={styles.secEyebrowDot} />
-          شهادات حقيقية
+          {c.testimonials.eyebrow}
         </div>
-        <h2 className={styles.secTtl}>عملاء اشتركوا</h2>
+        <h2 className={styles.secTtl}>{c.testimonials.title}</h2>
         <p className={styles.secSub}>
-          كل شهادة موثّقة بطلب من صاحبها، ومكتوبة بكلماته.
+          {c.testimonials.sub}
         </p>
 
         <div className={styles.testGrid}>
@@ -917,11 +894,11 @@ export default function SexualHealth() {
           <div>
             <div className={styles.secEyebrow}>
               <span className={styles.secEyebrowDot} />
-              المدوّنة الطبّية
+              {c.blog.eyebrow}
             </div>
-            <h2 className={styles.secTtl}>معلومات موثّقة، بلا حرج</h2>
+            <h2 className={styles.secTtl}>{c.blog.title}</h2>
             <p className={styles.secSub}>
-              مقالات يكتبها فريقنا الطبّي، كلّ جملة مسنودة بدراسة منشورة في مجلّة محكّمة.
+              {c.blog.sub}
             </p>
           </div>
         </div>
@@ -1083,9 +1060,9 @@ export default function SexualHealth() {
       <section className={styles.faq}>
         <div className={styles.secEyebrow}>
           <span className={styles.secEyebrowDot} />
-          الأسئلة الشائعة
+          {c.faq.eyebrow}
         </div>
-        <h2 className={styles.secTtl}>إجابات مباشرة</h2>
+        <h2 className={styles.secTtl}>{c.faq.title}</h2>
 
         <div className={styles.faqList}>
           {faqItems.map((item, i) => (
@@ -1110,18 +1087,18 @@ export default function SexualHealth() {
         <div className={styles.ctaWrap}>
           <div className={styles.ctaEyebrow}>
             <span className={styles.ctaEyebrowDot} />
-            ٤ دقائق فقط
+            {c.cta.eyebrow}
           </div>
-          <h2 className={styles.ctaTtl}>استعِد ثقتك — بدون حرج، من بيتك</h2>
+          <h2 className={styles.ctaTtl}>{c.cta.title}</h2>
           <p className={styles.ctaSub}>
-            ابدأ التقييم واختر موعدك من التقويم. الإجابات مشفّرة، ولا تتم مشاركتها مع أحد غير طبيبك المعالج.
+            {c.cta.sub}
           </p>
           <Link href="/sexualHealth/subscribe" className={styles.ctaBtn}>
-            احجز موعدك
+            {c.cta.btn}
             <span className={styles.ctaBtnArr}>&larr;</span>
           </Link>
           <p className={styles.ctaFoot}>
-            مشفّر &middot; متوافق مع PDPL السعودي
+            {c.cta.foot}
           </p>
         </div>
       </section>
@@ -1129,6 +1106,15 @@ export default function SexualHealth() {
       {/* ─── LICENSE TAG ─── */}
       <div style={{ background: "#f2faed", borderTop: "0.5px solid rgba(23,52,4,0.08)", padding: "8px 48px", textAlign: "center", fontSize: "12px", fontWeight: 600, color: "#27500A", letterSpacing: "0.2px" }}>
         شركة سعودية مرخّصة من وزارة الصحة &middot; ترخيص رقم 1400055938
+      </div>
+
+      {/* ─── COPY VARIANT SWITCHER (review only) ─── */}
+      <div className={styles.switcher} role="group" aria-label="نسخة النصوص">
+        <span className={styles.switcherLbl}>النصوص</span>
+        {VARIANTS.map((n) => (
+          <button key={n} type="button" className={`${styles.switchBtn} ${variant === n ? styles.switchOn : ""}`} aria-pressed={variant === n} onClick={() => pickVariant(n)} title={COPY[n].name}>{n === 1 ? "١" : "٢"}</button>
+        ))}
+        <span className={styles.switcherName}>{c.name}</span>
       </div>
 
       {/* ─── FOOTER ─── */}
