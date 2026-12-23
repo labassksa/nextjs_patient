@@ -347,3 +347,5 @@
 .switchBtn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(23,52,4,0.14); background: #ffffff; font: inherit; font-weight: 800; font-size: 13px; color: #173404; cursor: pointer; }
 .switchOn { background: #173404; color: #fff; border-color: #173404; }
 .switcherName { font-size: 12px; font-weight: 700; color: #27500A; margin-right: 4px; white-space: nowrap; }
+.switcherSep { width: 1px; height: 18px; background: rgba(23,52,4,0.14); margin: 0 6px; }
+@media (max-width: 560px) { .switcher { left: 10px; bottom: 10px; padding: 5px 8px; flex-wrap: wrap; max-width: calc(100vw - 20px); } .switcherName { display: none; } }
