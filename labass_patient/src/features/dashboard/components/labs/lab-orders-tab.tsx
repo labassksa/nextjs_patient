@@ -374,7 +374,7 @@ function RequestTestsDialog({ currency, onClose }: { currency: string; onClose: 
           </div>
         ) : (
           <div className="space-y-4 text-sm">
-            <p className="text-xs text-muted-foreground">For B2C program patients (women's health, sexual health) or single visits. Lab customers' consultations (B2B) are not ordered here: their tests go to the lab with the prescription.</p>
+            <p className="text-xs text-muted-foreground">For B2C program patients (women&apos;s health, sexual health) or single visits. Lab customers&apos; consultations (B2B) are not ordered here: their tests go to the lab with the prescription.</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div><Label className="text-xs">Patient phone</Label><Input dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+9665XXXXXXXX" /></div>
               <div><Label className="text-xs">Consultation id (optional)</Label><Input value={consultationId} onChange={(e) => setConsultationId(e.target.value.replace(/\D/g, ""))} /></div>
