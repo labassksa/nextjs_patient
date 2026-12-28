@@ -37,7 +37,7 @@ function SettlementBadge({ status, daysLate }: { status: LabSettlementStatus; da
 }
 
 export default function LabsPage() {
-  const [months, setMonths] = useState<number>(6);
+  const [months, setMonths] = useState<number>(12);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const { data, isLoading, error, refetch } = useLabTestsReport(months);
