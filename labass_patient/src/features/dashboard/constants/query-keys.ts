@@ -1,6 +1,9 @@
 export const queryKeys = {
   labs: {
     report: (months: number) => ["labs", "report", months] as const,
+    orders: (filters?: Record<string, unknown>) => ["labs", "orders", filters] as const,
+    ordersSummary: (months: number) => ["labs", "orders-summary", months] as const,
+    catalog: (q: string) => ["labs", "catalog", q] as const,
   },
   users: {
     all: ["users"] as const,

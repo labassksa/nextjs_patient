@@ -11,6 +11,10 @@ const statusStyles: Record<string, string> = {
   completed: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50",
   open: "bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-50",
   settled: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50",
+  paid: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-50",
+  due: "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-50",
+  unpaid: "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-50",
+  waived: "bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-50",
   expired: "bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-50",
   // Roles
   admin: "bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-50",

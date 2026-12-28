@@ -12,6 +12,15 @@ import Header from "../../components/common/header";
 
 import { PaymentMethodEnum } from "../../types/paymentMethods";
 import { getMagicLink } from "./_controllers/getMagicLink";
+import axios from "axios";
+
+interface LabOrderSummary {
+  id: number;
+  patientAmount: number | string;
+  patientPayment: string;
+  status: string;
+  items: { testName: string; code: string | null; price: number | string }[];
+}
 
 const CONSULTATION_PRICES: Record<string, number> = {
   obesity: 89,
@@ -29,6 +38,7 @@ const PaymentClient: React.FC = () => {
   const promoCodeFromQuery = searchParams.get("promoCode");
   const consultationType = searchParams.get("consultationType");
   const priceFromQuery = searchParams.get("price");
+  const labOrderId = searchParams.get("labOrderId"); // B2C lab order paid by the patient
 
   // Capture initial values in refs so URL changes after mount have no effect
   const initialConsultationType = useRef(consultationType);
@@ -47,6 +57,28 @@ const PaymentClient: React.FC = () => {
   const [discountedPrice, setDiscountedPrice] = useState(basePrice);
   const [promoCode, setPromoCode] = useState("");
   const [magicLinkLoading, setMagicLinkLoading] = useState(false);
+  const [labOrder, setLabOrder] = useState<LabOrderSummary | null>(null);
+  const [labOrderError, setLabOrderError] = useState<string | null>(null);
+
+  // Lab order mode: the amount is the order's, no promo code, login required.
+  useEffect(() => {
+    if (!labOrderId) return;
+    const token = localStorage.getItem("labass_token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+    axios
+      .get(`${process.env.NEXT_PUBLIC_API_URL}/lab-orders/${labOrderId}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(({ data }) => {
+        const order: LabOrderSummary = data.data;
+        setLabOrder(order);
+        setDiscountedPrice(Number(order.patientAmount));
+        if (order.patientPayment !== "due") setLabOrderError("هذا الطلب لا يحتاج إلى دفع.");
+        else if (order.status === "cancelled") setLabOrderError("هذا الطلب ملغي.");
+      })
+      .catch(() => setLabOrderError("تعذّر تحميل طلب التحاليل."));
+  }, [labOrderId, router]);
 
   // Store the initial consultationType in localStorage — ref ensures URL changes never override it
   useEffect(() => {
@@ -100,27 +132,48 @@ const PaymentClient: React.FC = () => {
       <Header title="ادفع" showBackButton />
 
       <div className="pt-16 flex-grow overflow-auto">
-        <PaymentIntro />
+        {labOrderId ? (
+          <div className="mx-4 mt-4 rounded-2xl bg-white p-4 text-right" dir="rtl">
+            <h2 className="text-base font-bold text-gray-900">طلب التحاليل رقم {labOrderId}</h2>
+            <p className="mt-1 text-xs text-gray-500">طلبها طبيبك في لاباس. بعد الدفع يحدّد فريق لاباس المختبر ويتواصل معك.</p>
+            {labOrderError && <p className="mt-3 rounded-lg bg-red-50 p-2 text-sm text-red-700">{labOrderError}</p>}
+            <ul className="mt-3 divide-y text-sm">
+              {(labOrder?.items ?? []).map((item, i) => (
+                <li key={i} className="flex items-center justify-between py-2">
+                  <span>{item.testName}{item.code ? <span className="text-gray-400"> · {item.code}</span> : null}</span>
+                  <span className="font-mono">{Number(item.price).toLocaleString("ar-SA")} ريال</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <PaymentIntro />
+        )}
         <PaymentMethod method={paymentMethod} setMethod={setPaymentMethod} />
 
-        <div className="my-4">
-          <PromoCode
-            setDiscountedPrice={setDiscountedPrice}
-            setPromoCode={setPromoCode}
-            selectedPaymentMethod={paymentMethod}
-            basePrice={basePrice}
-          />
-        </div>
+        {!labOrderId && (
+          <div className="my-4">
+            <PromoCode
+              setDiscountedPrice={setDiscountedPrice}
+              setPromoCode={setPromoCode}
+              selectedPaymentMethod={paymentMethod}
+              basePrice={basePrice}
+            />
+          </div>
+        )}
 
         <PaymentSummary discountedPrice={discountedPrice} />
       </div>
 
       <div className="m-2 pb-4 sticky bottom-0">
-        <PaymentButton
-          method={paymentMethod}
-          discountedPrice={discountedPrice}
-          promoCode={promoCode}
-        />
+        {labOrderId && (labOrderError || !labOrder) ? null : (
+          <PaymentButton
+            method={paymentMethod}
+            discountedPrice={discountedPrice}
+            promoCode={promoCode}
+            labOrderId={labOrderId}
+          />
+        )}
       </div>
 
       {/* Loading Overlay */}

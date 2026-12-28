@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FlaskConical, Building2, ClipboardList, AlertCircle, Eye } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LabOrdersTab } from "@/features/dashboard/components/labs/lab-orders-tab";
 
 const MONTH_OPTIONS = [3, 6, 12] as const;
 
@@ -128,9 +130,34 @@ export default function LabsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Labs"
-        description="Lab tests requested for each laboratory's patients, and whether the lab's monthly payment to Labass is settled"
+        description="Two business lines: laboratories that buy consultations from Labass (B2B), and lab tests ordered for our own program patients (B2C)"
       />
 
+      <Tabs defaultValue="b2b" className="space-y-6">
+        <TabsList>
+          <TabsTrigger value="b2b">Labs as customers (B2B)</TabsTrigger>
+          <TabsTrigger value="b2c">Patient lab orders (B2C)</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="b2c" className="space-y-6">
+          <p className="text-sm text-muted-foreground">
+            Women&apos;s health and sexual health patients on a package or a single visit. The doctor (or the admin) requests tests, the patient pays Labass, Labass sends the patient to a laboratory and pays that lab.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Select value={String(months)} onValueChange={(v) => setMonths(Number(v))}>
+              <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {MONTH_OPTIONS.map((m) => <SelectItem key={m} value={String(m)}>Last {m} months</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <LabOrdersTab months={months} />
+        </TabsContent>
+
+        <TabsContent value="b2b" className="space-y-6">
+      <p className="text-sm text-muted-foreground">
+        Laboratories buy pre-test and post-test consultations for their own customers and pay Labass monthly. Tests requested in those consultations are sent to the lab with the prescription; the settlement sheet says whether the lab has paid.
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <Select value={String(months)} onValueChange={(v) => setMonths(Number(v))}>
           <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
@@ -234,6 +261,8 @@ export default function LabsPage() {
           )}
         </>
       )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

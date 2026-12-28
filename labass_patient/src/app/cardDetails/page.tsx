@@ -26,6 +26,7 @@ const CardDetailsContent: React.FC = () => {
   const bundleId = searchParams.get("bundleId");
   const subscriberType = searchParams.get("subscriberType");
   const isRecurring = searchParams.get("isRecurring") === "true";
+  const labOrderId = searchParams.get("labOrderId"); // B2C lab order paid by the patient
 
   // Store consultationType in localStorage if it exists
   useEffect(() => {
@@ -54,7 +55,11 @@ const CardDetailsContent: React.FC = () => {
           // Check success or error
           if (finalUrl.includes("/success")) {
             const tempBundleId = localStorage.getItem('temp_bundle_id');
-            if (tempBundleId) {
+            const tempLabOrderId = localStorage.getItem('temp_lab_order_id');
+            if (tempLabOrderId) {
+              localStorage.removeItem('temp_lab_order_id');
+              router.push(`/labOrders?paid=${tempLabOrderId}`);
+            } else if (tempBundleId) {
               localStorage.removeItem('temp_bundle_id');
               const isSubscriptionFlow = localStorage.getItem('temp_subscription_flow');
               if (isSubscriptionFlow) {
@@ -118,8 +123,29 @@ const CardDetailsContent: React.FC = () => {
 
               console.log("[Payment] Executing payment with sessionId:", newSessionId);
 
+              // B2C lab order: the patient pays Labass for the tests the doctor requested
+              if (labOrderId) {
+                const { data } = await axios.post(
+                  `${apiUrl}/lab-orders/${labOrderId}/execute-payment`,
+                  {
+                    SessionId: newSessionId,
+                    CallBackUrl: "https://labass.sa/cardDetails/success",
+                    ErrorUrl: "https://labass.sa/cardDetails/error",
+                  },
+                  { headers: { Authorization: `Bearer ${token}` } }
+                );
+                if (data.IsSuccess && data.Data?.PaymentURL) {
+                  localStorage.setItem("temp_lab_order_id", String(labOrderId));
+                  setIframeSrc(data.Data.PaymentURL);
+                  setShowIframe(true);
+                } else {
+                  console.error("[Payment] Lab order payment failed:", data);
+                  setIsSubmitting(false);
+                  router.push("/cardDetails/error");
+                }
+              }
               // Check if this is a bundle payment
-              if (bundleId) {
+              else if (bundleId) {
                 console.log("[Payment] Bundle payment detected, bundleId:", bundleId);
 
                 let paymentUrl: string | null = null;

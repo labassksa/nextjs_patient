@@ -10,6 +10,8 @@ interface PaymentButtonProps {
   method: string;
   discountedPrice: number;
   promoCode: string;
+  /** B2C lab order being paid instead of a consultation. */
+  labOrderId?: string | null;
 }
 
 interface ApplePayConfig {
@@ -33,6 +35,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   method,
   discountedPrice,
   promoCode,
+  labOrderId = null,
 }) => {
   const router = useRouter();
 
@@ -175,8 +178,9 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
           const consultationType = localStorage.getItem("consultationType");
           const consultationTypeParam = consultationType ? `&consultationType=${consultationType}` : '';
 
+          const labOrderParam = labOrderId ? `&labOrderId=${labOrderId}` : "";
           router.push(
-            `/cardDetails?sessionId=${SessionId}&countryCode=${CountryCode}&discountedPrice=${discountedPrice}&promoCode=${promoCode}${consultationTypeParam}`
+            `/cardDetails?sessionId=${SessionId}&countryCode=${CountryCode}&discountedPrice=${discountedPrice}&promoCode=${promoCode}${consultationTypeParam}${labOrderParam}`
           );
         }
         // If method is ApplePay, we do the same ApplePay init logic
@@ -241,6 +245,22 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
 
       const consultationType = localStorage.getItem("consultationType") || undefined;
 
+      if (labOrderId) {
+        const labResponse = await axios.post(
+          `${apiUrl}/lab-orders/${labOrderId}/execute-payment`,
+          { SessionId: sessionId, CallBackUrl: "https://labass.sa/success", ErrorUrl: "https://labass.sa/error" },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (labResponse.data.IsSuccess) {
+          setPaymentMessage("تمت عملية الدفع بنجاح");
+          setShowModal(true);
+          await axios.get(labResponse.data.Data.PaymentURL);
+        } else {
+          console.error("lab order executePayment failed:", labResponse.data);
+        }
+        return;
+      }
+
       // Send discounted price & promo code to server
       const response = await axios.post(
         `${apiUrl}/execute-payment`,
@@ -290,6 +310,10 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   // 1. Adjusted handleGoToChat to check for promoCode source and obesity consultation
   // ----------------------------------------------------------------
   const handleGoToChat = async () => {
+    if (labOrderId) {
+      router.push(`/labOrders?paid=${labOrderId}`);
+      return;
+    }
     if (consultationId) {
       // Check if it's an obesity consultation
       const consultationType = localStorage.getItem("consultationType");
@@ -390,7 +414,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
               className="text-white bg-custom-green"
               onClick={handleGoToChat}
             >
-              أكمل معلوماتك
+              {labOrderId ? "عرض طلب التحاليل" : "أكمل معلوماتك"}
             </button>
           </div>
         </div>
