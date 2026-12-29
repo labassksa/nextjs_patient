@@ -8,6 +8,14 @@ const nextConfig = {
     domains: ['storage.googleapis.com'],
   },
   transpilePackages: ['@livekit/components-react', '@livekit/components-styles'],
+  async redirects() {
+    return [
+      // Women's health is not ready yet: its bundles pages send visitors home.
+      // Remove these (and WOMENS_HEALTH_ENABLED in the landing page) to bring it back.
+      { source: '/womensHealth', destination: '/', permanent: false },
+      { source: '/womensHealth/:path*', destination: '/', permanent: false },
+    ];
+  },
   async rewrites() {
     return [
       // Labass.ai marketing site — static export served from public/ai/.

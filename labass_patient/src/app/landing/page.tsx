@@ -8,7 +8,11 @@ import { isAuthenticated } from "../../utils/auth";
 import s from "./landing.module.css";
 
 /* ─── B2C PACKAGES ─── */
-const packages = [
+// Women's health is hidden until its bundles are ready (its pages also
+// redirect home, see next.config.mjs). Set to true to show it again.
+const WOMENS_HEALTH_ENABLED = false;
+
+const allPackages = [
   {
     id: "womens",
     name: "صحة المرأة",
@@ -98,6 +102,8 @@ const packages = [
     gradient: "pkgGradGen",
   },
 ];
+
+const packages = allPackages.filter((pkg) => pkg.id !== "womens" || WOMENS_HEALTH_ENABLED);
 
 /* ─── B2B BUNDLES ─── */
 const b2bCards = [
