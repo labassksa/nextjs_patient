@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { isAuthenticated } from "../../utils/auth";
+import PendingLabOrdersBanner from "../../components/labOrders/PendingLabOrdersBanner";
 import s from "./landing.module.css";
 
 /* ─── B2C PACKAGES ─── */
@@ -267,6 +268,8 @@ export default function LandingPage() {
       </div>
 
     <div dir="rtl" className={s.app}>
+
+      {loggedIn && <PendingLabOrdersBanner />}
 
       {/* ─── 1. LICENSE BAR ─── */}
       <div className={s.licBar}>
