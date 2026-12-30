@@ -158,6 +158,7 @@ const PaymentClient: React.FC = () => {
               setPromoCode={setPromoCode}
               selectedPaymentMethod={paymentMethod}
               basePrice={basePrice}
+              consultationType={initialConsultationType.current}
             />
           </div>
         )}
@@ -172,6 +173,7 @@ const PaymentClient: React.FC = () => {
             discountedPrice={discountedPrice}
             promoCode={promoCode}
             labOrderId={labOrderId}
+            consultationType={initialConsultationType.current}
           />
         )}
       </div>

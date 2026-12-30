@@ -12,6 +12,8 @@ interface PaymentButtonProps {
   promoCode: string;
   /** B2C lab order being paid instead of a consultation. */
   labOrderId?: string | null;
+  /** From this page's URL; the shared localStorage key can be cleared by another payment page. */
+  consultationType?: string | null;
 }
 
 interface ApplePayConfig {
@@ -36,6 +38,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
   discountedPrice,
   promoCode,
   labOrderId = null,
+  consultationType: consultationTypeProp = null,
 }) => {
   const router = useRouter();
 
@@ -175,7 +178,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         // If method is Card, go to the card details page
         if (method === PaymentMethodEnum.Card) {
           // Get consultationType from localStorage to pass it along
-          const consultationType = localStorage.getItem("consultationType");
+          const consultationType = consultationTypeProp || localStorage.getItem("consultationType");
           const consultationTypeParam = consultationType ? `&consultationType=${consultationType}` : '';
 
           const labOrderParam = labOrderId ? `&labOrderId=${labOrderId}` : "";
@@ -243,7 +246,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         promoCode
       );
 
-      const consultationType = localStorage.getItem("consultationType") || undefined;
+      const consultationType = consultationTypeProp || localStorage.getItem("consultationType") || undefined;
 
       if (labOrderId) {
         const labResponse = await axios.post(
@@ -316,7 +319,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     }
     if (consultationId) {
       // Check if it's an obesity consultation
-      const consultationType = localStorage.getItem("consultationType");
+      const consultationType = consultationTypeProp || localStorage.getItem("consultationType");
 
       if (consultationType === "obesity") {
         const storedSurveyData = localStorage.getItem("obesitySurveyData");

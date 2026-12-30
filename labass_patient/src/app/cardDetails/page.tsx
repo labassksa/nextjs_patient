@@ -201,8 +201,8 @@ const CardDetailsContent: React.FC = () => {
                   router.push("/cardDetails/error");
                 }
               } else {
-                // Regular consultation payment
-                const consultationType = localStorage.getItem("consultationType") || undefined;
+                // Regular consultation payment (URL param first: the shared key can be cleared by another payment page)
+                const consultationType = searchParams.get("consultationType") || localStorage.getItem("consultationType") || undefined;
                 const { data } = await axios.post(
                   `${apiUrl}/execute-payment`,
                   {
@@ -228,6 +228,8 @@ const CardDetailsContent: React.FC = () => {
 
                   // Store information before showing 3D-Secure iframe
                   localStorage.setItem("temp_consultation_id", consultationId);
+                  if (consultationType) localStorage.setItem("temp_consultation_type", consultationType);
+                  else localStorage.removeItem("temp_consultation_type");
                   localStorage.setItem("temp_promo_code", promoCode);
                   const isPromoFromUrl = searchParams.get("promoCode") === promoCode && promoCode !== "";
                   localStorage.setItem("temp_promo_from_url", isPromoFromUrl ? "true" : "false");

@@ -10,7 +10,8 @@ const PromoCode: React.FC<{
   setPromoCode: (code: string) => void;
   selectedPaymentMethod: PaymentMethodEnum;
   basePrice: number;
-}> = ({ setDiscountedPrice, setPromoCode, selectedPaymentMethod, basePrice }) => {
+  consultationType?: string | null;
+}> = ({ setDiscountedPrice, setPromoCode, selectedPaymentMethod, basePrice, consultationType: consultationTypeProp = null }) => {
   const [promoCodeInput, setPromoCodeInput] = useState("");
   const [cashAmount, setCashAmount] = useState("");
   const [responseMessage, setResponseMessage] = useState("");
@@ -42,7 +43,7 @@ const PromoCode: React.FC<{
     setResponseMessage("");
 
     try {
-      const consultationType = localStorage.getItem("consultationType") || undefined;
+      const consultationType = consultationTypeProp || localStorage.getItem("consultationType") || undefined;
       const response = await axios.post(
         `${apiUrl}/use-promo`,
         { promoCode: promoCodeInput, price: cashAmount || undefined, consultationType },
@@ -137,7 +138,7 @@ const PromoCode: React.FC<{
 
   const handleGoToFillPersonalInfo = async () => {
     if (consultationId) {
-      const consultationType = localStorage.getItem("consultationType");
+      const consultationType = consultationTypeProp || localStorage.getItem("consultationType");
 
       if (consultationType === "obesity") {
         const storedSurveyData = localStorage.getItem("obesitySurveyData");

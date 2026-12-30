@@ -11,11 +11,13 @@ const StatusSection = () => {
   const [consultationId, setConsultationId] = useState<string | null>(null);
   const [promoCode, setPromoCode] = useState<string | null>(null);
   const [isPromoFromUrl, setIsPromoFromUrl] = useState<boolean>(false);
+  const [paidConsultationType, setPaidConsultationType] = useState<string | null>(null);
 
   useEffect(() => {
     // Retrieve data saved during payment process
     let storedConsultationId = localStorage.getItem('temp_consultation_id');
     const storedPromoCode = localStorage.getItem('temp_promo_code');
+    setPaidConsultationType(localStorage.getItem('temp_consultation_type'));
     let storedPromoFromUrl = localStorage.getItem('temp_promo_from_url');
     
     // Fallback to URL parameters if localStorage is empty
@@ -38,6 +40,7 @@ const StatusSection = () => {
         localStorage.removeItem('temp_consultation_id');
         localStorage.removeItem('temp_promo_code');
         localStorage.removeItem('temp_promo_from_url');
+        localStorage.removeItem('temp_consultation_type');
       }, 1000);
     }
   }, [searchParams]);
@@ -48,7 +51,7 @@ const StatusSection = () => {
       return;
     }
 
-    const consultationType = localStorage.getItem("consultationType");
+    const consultationType = paidConsultationType || localStorage.getItem("consultationType");
 
     if (consultationType === "obesity") {
       const storedSurveyData = localStorage.getItem("obesitySurveyData");
@@ -77,6 +80,28 @@ const StatusSection = () => {
         localStorage.setItem("obesityConsultationId", consultationId);
         router.push(`/obesitySurvey?consultationId=${consultationId}`);
       }
+      return;
+    }
+
+    // Women's health: the intake was filled before payment; hand it to the consultation
+    // (same as the Apple Pay path in paymentButton.tsx).
+    if (consultationType === "womensHealth") {
+      const stored = localStorage.getItem("womensHealthSurveyData");
+      const token = localStorage.getItem("labass_token");
+      if (stored && token) {
+        try {
+          await axios.post(
+            `${process.env.NEXT_PUBLIC_API_URL}/consultations/${consultationId}/womens-health-survey`,
+            JSON.parse(stored),
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+        } catch (error) {
+          console.error("Error posting women's health survey:", error);
+        }
+      }
+      localStorage.removeItem("womensHealthSurveyData");
+      localStorage.removeItem("consultationType");
+      router.push(`/patientSelection?consultationId=${consultationId}`);
       return;
     }
 
