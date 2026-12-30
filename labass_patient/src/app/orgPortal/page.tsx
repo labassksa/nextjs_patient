@@ -97,6 +97,7 @@ const OrgPatientsPage: React.FC = () => {
   const [orgName, setOrgName] = useState<string>("");
   const [labBadge, setLabBadge] = useState(0);
   const [labInitialSummary, setLabInitialSummary] = useState<{ awaitingResults: number; resultsReady: number } | undefined>(undefined);
+  const userPickedView = useRef(false); // a tab tapped before the lab summary arrives wins over the lab default
   const isLabOrg = String(orgType).toLowerCase() === OrganizationTypes.Laboratory;
   const [userData, setUserData] = useState<any>(null);
   const [showEditNameModal, setShowEditNameModal] = useState(false);
@@ -191,7 +192,7 @@ const OrgPatientsPage: React.FC = () => {
             // lab view not mounted yet: fetch once for the badge; default to the lab view only when there is work waiting
             getLabSummary().then((s) => {
               setLabBadge(s.awaitingResults);
-              if (!view && s.awaitingResults + s.resultsReady > 0) {
+              if (!view && !userPickedView.current && s.awaitingResults + s.resultsReady > 0) {
                 setLabInitialSummary(s);
                 setCurrentView("labOrders");
               }
@@ -870,7 +871,7 @@ const OrgPatientsPage: React.FC = () => {
           )}
 
           {currentView === "labOrders" && isLabOrg ? (
-            <LabOrdersView initialSummary={labInitialSummary} onSummary={(s) => setLabBadge(s.awaitingResults)} />
+            <LabOrdersView initialSummary={labInitialSummary} onSummary={(s) => { setLabBadge(s.awaitingResults); setLabInitialSummary(undefined); }} />
           ) : currentView === "wallet" ? (
             <WalletSection />
           ) : isLoadingOrg ? (
@@ -1377,7 +1378,7 @@ const OrgPatientsPage: React.FC = () => {
         )}
 
           <LabBottomNavBar
-            onToggleView={setCurrentView}
+            onToggleView={(v) => { userPickedView.current = true; setLabInitialSummary(undefined); setCurrentView(v); }}
             currentView={currentView}
             showLabOrders={isLabOrg}
             labBadge={labBadge}
