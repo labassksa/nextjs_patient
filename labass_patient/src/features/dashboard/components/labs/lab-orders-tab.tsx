@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { type ColumnDef } from "@tanstack/react-table";
-import { useLabOrders, useLabOrdersSummary, useUpdateLabOrder, useRecordLabPayout, useUndoLabPayout, useCreateLabOrder, useLabCatalog } from "../../hooks/use-lab-orders";
+import { useLabOrders, useLabOrdersSummary, useUpdateLabOrder, useRecordLabPayout, useUndoLabPayout, useCreateLabOrder, useLabCatalog, useLabOrderDetail, useUploadLabOrderResults, useDeleteLabOrderResult } from "../../hooks/use-lab-orders";
+import { downloadLabOrderResult } from "../../api/lab-orders.api";
+import { fileSizeText, validateResultFiles } from "@/utils/labOrders";
 import { useOrganizations } from "../../hooks/use-organizations";
 import type { LabOrder, LabOrderStatus, LabCatalogTest } from "../../types/lab-order.types";
 import { DataTable } from "../shared/data-table";
@@ -309,6 +311,8 @@ function ManageOrderDialog({ order, currency, onClose }: { order: LabOrder; curr
             ) : null}
           </section>
 
+          <ResultsSection order={order} />
+
           {nextStatuses.length > 0 && (
             <section className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-muted-foreground">Move to:</span>
@@ -325,6 +329,82 @@ function ManageOrderDialog({ order, currency, onClose }: { order: LabOrder; curr
         <DialogFooter><Button variant="outline" onClick={onClose}>Close</Button></DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/* ───────────── result files ───────────── */
+
+function ResultsSection({ order }: { order: LabOrder }) {
+  const { data: detail, isLoading, error: loadError } = useLabOrderDetail(order.id);
+  const upload = useUploadLabOrderResults();
+  const del = useDeleteLabOrderResult();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [err, setErr] = useState<string | null>(null);
+
+  const results = detail?.results ?? order.results ?? [];
+  const resultsReadyAt = detail?.resultsReadyAt ?? order.resultsReadyAt;
+  const canUpload = order.status === "sent_to_lab" || order.status === "results_ready";
+  const fail = (e: any) => setErr(e?.response?.data?.message || e?.message || "Request failed");
+
+  const open = async (resultId: number) => {
+    setErr(null);
+    try {
+      const blob = await downloadLabOrderResult(order.id, resultId);
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { fail(e); }
+  };
+
+  const remove = async (resultId: number, name: string) => {
+    if (!window.confirm(`Delete ${name}?`)) return;
+    setErr(null);
+    try { await del.mutateAsync({ id: order.id, resultId }); } catch (e) { fail(e); }
+  };
+
+  const send = async () => {
+    setErr(null);
+    const check = validateResultFiles(files);
+    if (!check.ok) { setErr(check.error); return; }
+    try {
+      await upload.mutateAsync({ id: order.id, files });
+      setFiles([]);
+      if (inputRef.current) inputRef.current.value = "";
+    } catch (e) { fail(e); }
+  };
+
+  return (
+    <section className="rounded-md border p-3 space-y-3">
+      <div className="flex items-center justify-between">
+        <h4 className="font-medium">Results</h4>
+        {resultsReadyAt && <span className="text-xs text-muted-foreground">Ready since {when(resultsReadyAt)}</span>}
+      </div>
+      {isLoading ? <p className="text-xs text-muted-foreground">Loading…</p> : loadError ? <p className="text-xs text-red-700">Could not load result files.</p> : results.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No result files yet.</p>
+      ) : (
+        <div className="rounded-md border divide-y">
+          {results.map((r) => (
+            <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+              <div className="min-w-0">
+                <div className="truncate">{r.fileName}</div>
+                <div className="text-xs text-muted-foreground">{fileSizeText(r.sizeBytes)} · {when(r.uploadedAt)}</div>
+              </div>
+              <div className="flex gap-1">
+                <Button size="sm" variant="outline" onClick={() => open(r.id)}>Open</Button>
+                <Button size="sm" variant="ghost" className="text-red-700" disabled={order.status === "completed" || del.isPending} onClick={() => remove(r.id, r.fileName)}>Delete</Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Input ref={inputRef} type="file" multiple accept="application/pdf,image/jpeg,image/png" className="max-w-xs" disabled={!canUpload || upload.isPending} onChange={(e) => { setFiles(Array.from(e.target.files ?? [])); setErr(null); }} />
+        <Button size="sm" disabled={!canUpload || upload.isPending || files.length === 0} onClick={send}>{upload.isPending ? "Uploading…" : "Upload"}</Button>
+      </div>
+      {!canUpload && <p className="text-xs text-muted-foreground">Results can be uploaded once the order is sent to the lab.</p>}
+      {err && <p className="text-sm text-red-700">{err}</p>}
+    </section>
   );
 }
 

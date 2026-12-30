@@ -4,6 +4,10 @@ export const queryKeys = {
     orders: (filters?: Record<string, unknown>) => ["labs", "orders", filters] as const,
     ordersSummary: (months: number) => ["labs", "orders-summary", months] as const,
     catalog: (q: string) => ["labs", "catalog", q] as const,
+    orderDetail: (id: number) => ["labs", "order-detail", id] as const,
+    pricedLabs: () => ["labs", "priced-labs"] as const,
+    panels: (labId: number) => ["labs", "panels", labId] as const,
+    priceList: (labId: number, q: string) => ["labs", "price-list", labId, q] as const,
   },
   users: {
     all: ["users"] as const,

@@ -5,7 +5,9 @@ export type LabOrderStatus = "awaiting_payment" | "paid" | "sent_to_lab" | "resu
 export type LabOrderPatientPayment = "due" | "paid" | "waived";
 export type LabPayoutStatus = "unpaid" | "paid";
 
-export interface LabOrderItem { id: number; labTestId: number | null; testName: string; code: string | null; price: number | string }
+export interface LabOrderItem { id: number; labTestId: number | null; testName: string; code: string | null; price: number | string; labCost?: number | string | null; panelId?: number | null }
+
+export interface LabOrderResultMeta { id: number; fileName: string; contentType: string; sizeBytes: number; uploadedAt: string }
 
 export interface LabOrder {
   id: number;
@@ -27,6 +29,10 @@ export interface LabOrder {
   labPayoutReference: string | null;
   labPayoutNote: string | null;
   sentToLabAt: string | null;
+  coveredByProgram?: boolean;
+  homeCollection?: boolean;
+  resultsReadyAt?: string | null;
+  results?: LabOrderResultMeta[];
   notes: string | null;
   createdAt: string;
   items: LabOrderItem[];
@@ -73,3 +79,11 @@ export interface CreateLabOrderPayload { userId?: number; phoneNumber?: string; 
 export interface UpdateLabOrderPayload { labId?: number | null; labAmount?: number | null; status?: LabOrderStatus; patientPaid?: boolean; patientPaymentReference?: string; waivePatientPayment?: boolean; note?: string }
 
 export interface RecordLabPayoutPayload { amount?: number | null; reference?: string; note?: string; paidAt?: string }
+
+export interface LabSummaryRow { id: number; name: string | null; city: string | null; phoneNumber: string | null; hasHomeCollection: boolean }
+
+export interface LabPanelTest { labTestId: number; testName: string; nameAr: string | null; code: string | null; patientPrice: number | string | null; sendOut: boolean }
+
+export interface LabPanelRow { id: number; name: string; nameAr: string | null; program: string | null; total: number | string | null; available: boolean; tests: LabPanelTest[] }
+
+export interface LabPriceListTest extends LabPanelTest { TAT?: string | null; sample?: string | null }

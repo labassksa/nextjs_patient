@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FlaskConical, Building2, ClipboardList, AlertCircle, Eye } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LabPriceListTab } from "@/features/dashboard/components/labs/lab-price-list-tab";
 import { LabOrdersTab } from "@/features/dashboard/components/labs/lab-orders-tab";
 
 const MONTH_OPTIONS = [3, 6, 12] as const;
@@ -137,6 +138,7 @@ export default function LabsPage() {
         <TabsList>
           <TabsTrigger value="b2b">Labs as customers (B2B)</TabsTrigger>
           <TabsTrigger value="b2c">Patient lab orders (B2C)</TabsTrigger>
+          <TabsTrigger value="prices">Price lists</TabsTrigger>
         </TabsList>
 
         <TabsContent value="b2c" className="space-y-6">
@@ -152,6 +154,10 @@ export default function LabsPage() {
             </Select>
           </div>
           <LabOrdersTab months={months} />
+        </TabsContent>
+
+        <TabsContent value="prices" className="space-y-6">
+          <LabPriceListTab />
         </TabsContent>
 
         <TabsContent value="b2b" className="space-y-6">

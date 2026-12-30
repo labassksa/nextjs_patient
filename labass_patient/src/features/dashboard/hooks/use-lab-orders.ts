@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../constants/query-keys";
-import { createLabOrder, getLabOrders, getLabOrdersSummary, recordLabPayout, searchLabCatalog, undoLabPayout, updateLabOrder } from "../api/lab-orders.api";
+import { createLabOrder, deleteLabOrderResult, getLabOrderDetail, getLabPanels, getLabOrders, getPricedLabs, searchLabPriceList, uploadLabOrderResults, getLabOrdersSummary, recordLabPayout, searchLabCatalog, undoLabPayout, updateLabOrder } from "../api/lab-orders.api";
 import type { CreateLabOrderPayload, LabOrderFilters, RecordLabPayoutPayload, UpdateLabOrderPayload } from "../types/lab-order.types";
 
 export function useLabOrders(filters: LabOrderFilters) {
@@ -38,4 +38,30 @@ export function useRecordLabPayout() {
 export function useUndoLabPayout() {
   const invalidate = useInvalidateLabOrders();
   return useMutation({ mutationFn: (id: number) => undoLabPayout(id), onSuccess: invalidate });
+}
+
+export function useLabOrderDetail(id: number) {
+  return useQuery({ queryKey: queryKeys.labs.orderDetail(id), queryFn: () => getLabOrderDetail(id) });
+}
+
+export function useUploadLabOrderResults() {
+  const invalidate = useInvalidateLabOrders();
+  return useMutation({ mutationFn: ({ id, files }: { id: number; files: File[] }) => uploadLabOrderResults(id, files), onSuccess: invalidate });
+}
+
+export function useDeleteLabOrderResult() {
+  const invalidate = useInvalidateLabOrders();
+  return useMutation({ mutationFn: ({ id, resultId }: { id: number; resultId: number }) => deleteLabOrderResult(id, resultId), onSuccess: invalidate });
+}
+
+export function usePricedLabs() {
+  return useQuery({ queryKey: queryKeys.labs.pricedLabs(), queryFn: getPricedLabs });
+}
+
+export function useLabPanels(labId: number | null) {
+  return useQuery({ queryKey: queryKeys.labs.panels(labId ?? 0), queryFn: () => getLabPanels(labId as number), enabled: labId !== null });
+}
+
+export function useLabPriceList(labId: number | null, q: string) {
+  return useQuery({ queryKey: queryKeys.labs.priceList(labId ?? 0, q), queryFn: () => searchLabPriceList(labId as number, q), enabled: labId !== null });
 }
