@@ -186,7 +186,7 @@ const OrgPatientsPage: React.FC = () => {
         if (String(orgResponse.data.type).toLowerCase() === OrganizationTypes.Laboratory) {
           const view = new URLSearchParams(window.location.search).get("view");
           if (!view || view === "labOrders") setCurrentView("labOrders");
-          getLabSummary().then((s) => setLabBadge(s.awaitingResults)).catch(() => {});
+          else getLabSummary().then((s) => setLabBadge(s.awaitingResults)).catch(() => {}); // lab view not mounted; LabOrdersView feeds the badge otherwise
         }
       } else {
         setOrgErrorRequiresLogin(
@@ -860,7 +860,7 @@ const OrgPatientsPage: React.FC = () => {
           )}
 
           {currentView === "labOrders" && isLabOrg ? (
-            <LabOrdersView />
+            <LabOrdersView onSummary={(s) => setLabBadge(s.awaitingResults)} />
           ) : currentView === "wallet" ? (
             <WalletSection />
           ) : isLoadingOrg ? (

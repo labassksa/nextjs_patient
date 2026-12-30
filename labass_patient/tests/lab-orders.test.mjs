@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  statusLabelAr, groupItemsByPanel, serviceItems, validateResultFiles, formatSar, fileSizeText, RESULT_MAX_BYTES,
+  statusLabelAr, groupItemsByPanel, serviceItems, validateResultFiles, formatSar, fileSizeText, RESULT_MAX_BYTES, formatLabDate, statusPillClass,
 } from "../src/utils/labOrders.ts";
 
 test("status labels differ for lab and patient on sent_to_lab", () => {
@@ -52,4 +52,11 @@ test("money and size text", () => {
   assert.equal(fileSizeText(512), "512 ب");
   assert.equal(fileSizeText(20480), "20 ك.ب");
   assert.equal(fileSizeText(1572864), "1.5 م.ب");
+});
+
+test("formatLabDate handles ISO dates and null; statusPillClass colors", () => {
+  assert.ok(formatLabDate("2026-12-30T10:00:00Z").length > 0);
+  assert.equal(formatLabDate(null), "—");
+  assert.match(statusPillClass("sent_to_lab"), /amber/);
+  assert.match(statusPillClass("completed"), /green/);
 });

@@ -1,17 +1,7 @@
 "use client";
 import React from "react";
-import { groupItemsByPanel, statusLabelAr } from "@/utils/labOrders";
+import { formatLabDate, groupItemsByPanel, statusLabelAr, statusPillClass } from "@/utils/labOrders";
 import type { LabPortalOrder } from "../../_controllers/labPortal";
-
-export const statusPillClass = (status: string) =>
-  status === "sent_to_lab"
-    ? "bg-amber-100 text-amber-800"
-    : status === "results_ready" || status === "completed"
-    ? "bg-green-100 text-green-800"
-    : "bg-gray-100 text-gray-700";
-
-export const formatLabDate = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { year: "numeric", month: "short", day: "numeric" }) : "";
 
 export default function LabOrderCard({ order, onOpen }: { order: LabPortalOrder; onOpen: (id: number) => void }) {
   const testCount = groupItemsByPanel(order.items).reduce((n, g) => n + g.items.length, 0);

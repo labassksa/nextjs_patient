@@ -71,3 +71,16 @@ export function fileSizeText(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} ك.ب`;
   return `${Math.round((bytes / (1024 * 1024)) * 10) / 10} م.ب`;
 }
+
+export function statusPillClass(status: string): string {
+  if (status === "sent_to_lab") return "bg-amber-100 text-amber-800";
+  if (status === "results_ready" || status === "completed") return "bg-green-100 text-green-800";
+  return "bg-gray-100 text-gray-700";
+}
+
+export function formatLabDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", { year: "numeric", month: "short", day: "numeric" });
+}

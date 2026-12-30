@@ -1,10 +1,9 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
-import { fileSizeText, formatSar, groupItemsByPanel, statusLabelAr } from "@/utils/labOrders";
+import { fileSizeText, formatLabDate, formatSar, groupItemsByPanel, statusLabelAr, statusPillClass } from "@/utils/labOrders";
 import { openLabResult } from "@/utils/labResultDownload";
 import { deleteLabResult, getLabOrder, labResultUrl, type LabPortalOrder } from "../../_controllers/labPortal";
 import ResultUpload from "./ResultUpload";
-import { formatLabDate, statusPillClass } from "./LabOrderCard";
 
 const GENDER_AR: Record<string, string> = { male: "ذكر", female: "أنثى" };
 
@@ -23,6 +22,14 @@ export default function LabOrderDetail({ orderId, onClose, onChanged }: { orderI
   }, [orderId]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [onClose]);
 
   const open = async (r: { id: number; fileName: string }) => {
     setFileError(null);
@@ -46,7 +53,9 @@ export default function LabOrderDetail({ orderId, onClose, onChanged }: { orderI
   const phone = order?.patient.phoneNumber;
 
   return (
-    <div className="fixed inset-0 bg-white overflow-y-auto z-50 md:inset-y-8 md:mx-auto md:max-w-2xl md:rounded-2xl md:shadow-2xl md:border" dir="rtl">
+    <>
+    <div className="hidden md:block fixed inset-0 bg-black/40 z-40" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0 bg-white overflow-y-auto z-50 md:inset-y-8 md:mx-auto md:max-w-2xl md:rounded-2xl md:shadow-2xl md:border" dir="rtl" role="dialog" aria-modal="true">
       <div className="sticky top-0 bg-white border-b px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h2 className="font-bold">طلب رقم {orderId}</h2>
@@ -114,10 +123,15 @@ export default function LabOrderDetail({ orderId, onClose, onChanged }: { orderI
               ))}
             </section>
 
-            <ResultUpload orderId={orderId} disabled={order.status === "completed" || order.status === "cancelled"} onUploaded={refreshed} />
+            {order.status === "completed" || order.status === "cancelled" ? (
+              <p className="text-sm text-gray-500">{order.status === "completed" ? "الطلب مكتمل — لا يمكن رفع ملفات جديدة" : "الطلب ملغي — لا يمكن رفع ملفات جديدة"}</p>
+            ) : (
+              <ResultUpload orderId={orderId} disabled={false} onUploaded={refreshed} />
+            )}
           </>
         )}
       </div>
     </div>
+    </>
   );
 }

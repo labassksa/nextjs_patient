@@ -7,7 +7,7 @@ import LabOrderDetail from "./LabOrderDetail";
 type StatusFilter = "sent_to_lab" | "results_ready" | "completed" | "";
 const LIMIT = 20;
 
-export default function LabOrdersView({ onError }: { onError?: (msg: string) => void }) {
+export default function LabOrdersView({ onError, onSummary }: { onError?: (msg: string) => void; onSummary?: (s: { awaitingResults: number; resultsReady: number }) => void }) {
   const [status, setStatus] = useState<StatusFilter>("sent_to_lab");
   const [qInput, setQInput] = useState("");
   const [q, setQ] = useState("");
@@ -29,6 +29,7 @@ export default function LabOrdersView({ onError }: { onError?: (msg: string) => 
     let cancelled = false;
     setLoading(true);
     setError(null);
+    if (page === 1) setOrders([]);
     listLabOrders({ status: status || undefined, q: q || undefined, page, limit: LIMIT })
       .then((res) => {
         if (cancelled) return;
@@ -47,8 +48,11 @@ export default function LabOrdersView({ onError }: { onError?: (msg: string) => 
   }, [status, q, page, reloadKey]);
 
   useEffect(() => {
-    getLabSummary().then(setSummary).catch(() => {});
+    getLabSummary().then((s) => { setSummary(s); onSummary?.(s); }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
+
+  const closeDetail = useCallback(() => setOpenId(null), []);
 
   const refresh = useCallback(() => {
     setPage(1);
@@ -90,7 +94,7 @@ export default function LabOrdersView({ onError }: { onError?: (msg: string) => 
       {!loading && !error && page < totalPages && (
         <button type="button" onClick={() => setPage((p) => p + 1)} className="w-full rounded-full border py-3 text-sm font-bold">تحميل المزيد</button>
       )}
-      {openId !== null && <LabOrderDetail orderId={openId} onClose={() => setOpenId(null)} onChanged={refresh} />}
+      {openId !== null && <LabOrderDetail orderId={openId} onClose={closeDetail} onChanged={refresh} />}
     </div>
   );
 }
