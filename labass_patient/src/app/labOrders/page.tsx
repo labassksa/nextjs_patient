@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import axios from "axios";
 import Header from "../../components/common/header";
-import { fileSizeText, formatLabDate, formatSar, groupItemsByPanel, serviceItems } from "../../utils/labOrders";
+import { fileSizeText, groupItemsByPanel, serviceItems } from "../../utils/labOrders";
 import { openLabResult } from "../../utils/labResultDownload";
 import { setHomeCollection, type PatientLabOrder } from "./_controllers/labOrders";
 
@@ -78,7 +78,7 @@ function LabOrdersList() {
       <div className="pt-16 px-4 pb-10 max-w-2xl mx-auto space-y-4">
         {justPaid && (
           <div className="rounded-2xl bg-green-50 border border-green-200 p-4 text-sm text-green-800">
-            ✅ تم استلام دفعتك لطلب رقم {justPaid}. سيتواصل معك فريق لاباس لتحديد المختبر وموعد السحب.
+            ✅ تم استلام دفعتك لطلب رقم {justPaid}. سيتواصل معك المختبر أو فريق لاباس لتحديد موعد السحب.
           </div>
         )}
         {error && <div className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">{error}</div>}
@@ -130,7 +130,7 @@ function LabOrdersList() {
                 {o.coveredByProgram && Number(o.patientAmount) > 0 ? (
                   <>
                     <div className="text-green-700">التحاليل مشمولة في برنامجك</div>
-                    <div><span className="text-gray-500">رسوم السحب المنزلي </span><b>{formatSar(o.patientAmount)}</b></div>
+                    <div><span className="text-gray-500">رسوم السحب المنزلي </span><b>{`${money(o.patientAmount)} ريال`}</b></div>
                   </>
                 ) : (
                   <>
@@ -181,7 +181,7 @@ function LabOrdersList() {
                 <ul className="divide-y">
                   {o.results.map((r) => (
                     <li key={r.id} className="flex items-center justify-between gap-3 py-2">
-                      <span className="min-w-0 truncate">{r.fileName} · {formatLabDate(r.uploadedAt)}<span className="text-gray-400"> · {fileSizeText(r.sizeBytes)}</span></span>
+                      <span className="min-w-0 truncate">{r.fileName} · {when(r.uploadedAt)}<span className="text-gray-400"> · {fileSizeText(r.sizeBytes)}</span></span>
                       <button type="button" disabled={openingKey !== null} onClick={() => openResult(o.id, r)} className="shrink-0 rounded-full border border-custom-green px-4 py-1 text-xs font-bold text-custom-green disabled:opacity-50">
                         {openingKey === `${o.id}:${r.id}` ? "…" : "فتح"}
                       </button>

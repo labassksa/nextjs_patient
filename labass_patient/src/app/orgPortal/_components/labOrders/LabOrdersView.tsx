@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { getLabSummary, listLabOrders, type LabPortalOrder } from "../../_controllers/labPortal";
 import LabOrderCard from "./LabOrderCard";
 import LabOrderDetail from "./LabOrderDetail";
@@ -7,7 +7,7 @@ import LabOrderDetail from "./LabOrderDetail";
 type StatusFilter = "sent_to_lab" | "results_ready" | "completed" | "";
 const LIMIT = 20;
 
-export default function LabOrdersView({ onError, onSummary }: { onError?: (msg: string) => void; onSummary?: (s: { awaitingResults: number; resultsReady: number }) => void }) {
+export default function LabOrdersView({ onError, onSummary, initialSummary }: { onError?: (msg: string) => void; onSummary?: (s: { awaitingResults: number; resultsReady: number }) => void; initialSummary?: { awaitingResults: number; resultsReady: number } }) {
   const [status, setStatus] = useState<StatusFilter>("sent_to_lab");
   const [qInput, setQInput] = useState("");
   const [q, setQ] = useState("");
@@ -17,7 +17,7 @@ export default function LabOrdersView({ onError, onSummary }: { onError?: (msg: 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
-  const [summary, setSummary] = useState<{ awaitingResults: number; resultsReady: number } | null>(null);
+  const [summary, setSummary] = useState<{ awaitingResults: number; resultsReady: number } | null>(initialSummary ?? null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -47,7 +47,9 @@ export default function LabOrdersView({ onError, onSummary }: { onError?: (msg: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, q, page, reloadKey]);
 
+  const skipSummary = useRef(!!initialSummary); // page already fetched it for the first load
   useEffect(() => {
+    if (skipSummary.current) { skipSummary.current = false; return; }
     getLabSummary().then((s) => { setSummary(s); onSummary?.(s); }).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);

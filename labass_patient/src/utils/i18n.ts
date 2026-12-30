@@ -6,6 +6,7 @@ const resources = {
   en: {
     translation: {
       registration: "Registration",
+      labOrders: "Lab orders",
       formValidation: "Please fill in all required fields",
       consultationSuccess: "Medical consultation sent successfully to the client",
       link: "Link",
@@ -241,6 +242,7 @@ const resources = {
   ar: {
     translation: {
       registration: "التسجيل",
+      labOrders: "طلبات التحاليل",
       formValidation: "يرجى ملء جميع الحقول المطلوبة",
       consultationSuccess: "تم إرسال الاستشارة الطبية للعميل بنجاح",
       link: "الرابط",

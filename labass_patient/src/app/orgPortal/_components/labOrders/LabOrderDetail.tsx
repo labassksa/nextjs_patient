@@ -31,20 +31,28 @@ export default function LabOrderDetail({ orderId, onClose, onChanged }: { orderI
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [onClose]);
 
+  const [busy, setBusy] = useState<{ id: number; kind: "open" | "delete" } | null>(null);
+
   const open = async (r: { id: number; fileName: string }) => {
+    if (busy) return;
     setFileError(null);
+    setBusy({ id: r.id, kind: "open" });
     try { await openLabResult(labResultUrl(orderId, r.id), { fileName: r.fileName }); }
     catch (e) { setFileError({ id: r.id, message: e instanceof Error ? e.message : "تعذّر فتح الملف" }); }
+    finally { setBusy(null); }
   };
 
   const remove = async (id: number) => {
     if (!window.confirm("هل تريد حذف هذا الملف؟")) return;
+    if (busy) return;
     setFileError(null);
+    setBusy({ id, kind: "delete" });
     try {
       await deleteLabResult(orderId, id);
       await load();
       onChanged();
     } catch (e) { setFileError({ id, message: e instanceof Error ? e.message : "تعذّر حذف الملف" }); }
+    finally { setBusy(null); }
   };
 
   const refreshed = () => { load(); onChanged(); };
@@ -115,8 +123,8 @@ export default function LabOrderDetail({ orderId, onClose, onChanged }: { orderI
                 <div key={r.id} className="rounded-xl border p-3 text-xs space-y-1">
                   <p className="break-all">{r.fileName} · {fileSizeText(r.sizeBytes)} · {formatLabDate(r.uploadedAt)}</p>
                   <div className="flex gap-4 text-sm">
-                    <button type="button" onClick={() => open(r)} className="text-blue-600 font-bold">فتح</button>
-                    {order.status !== "completed" && <button type="button" onClick={() => remove(r.id)} className="text-red-600 font-bold">حذف</button>}
+                    <button type="button" disabled={busy?.id === r.id} onClick={() => open(r)} className="text-blue-600 font-bold disabled:opacity-50">فتح</button>
+                    {order.status !== "completed" && <button type="button" disabled={busy?.kind === "delete" || busy?.id === r.id} onClick={() => remove(r.id)} className="text-red-600 font-bold disabled:opacity-50">حذف</button>}
                   </div>
                   {fileError?.id === r.id && <p className="text-red-600">{fileError.message}</p>}
                 </div>

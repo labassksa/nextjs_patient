@@ -36,7 +36,7 @@ const LabBottomNavBar: React.FC<LabBottomNavBarProps> = ({
           onClick={() => onToggleView("labOrders")}
         >
           <ScienceIcon fontSize="small" />
-          <span>طلبات التحاليل</span>
+          <span>{t('labOrders')}</span>
           {!!labBadge && labBadge > 0 && (
             <span className="absolute -top-1 -right-2 min-w-[18px] rounded-full bg-red-500 px-1 text-center text-xs leading-[18px] text-white">
               {labBadge}

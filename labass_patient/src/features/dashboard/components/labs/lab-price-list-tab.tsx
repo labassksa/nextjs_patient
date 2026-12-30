@@ -107,6 +107,7 @@ export function LabPriceListTab() {
             </CardHeader>
             <CardContent className="overflow-x-auto">
               {tests.error ? <ErrorState message="Could not load tests" onRetry={() => tests.refetch()} /> : tests.isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : (tests.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No tests match.</p> : (
+                <>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -133,6 +134,8 @@ export function LabPriceListTab() {
                     ))}
                   </TableBody>
                 </Table>
+                {(tests.data ?? []).length === 200 && <p className="mt-2 text-xs text-muted-foreground">Showing the first 200 tests — search to narrow.</p>}
+                </>
               )}
             </CardContent>
           </Card>

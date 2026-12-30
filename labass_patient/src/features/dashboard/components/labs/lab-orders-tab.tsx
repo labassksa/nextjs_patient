@@ -345,16 +345,35 @@ function ResultsSection({ order }: { order: LabOrder }) {
   const results = detail?.results ?? order.results ?? [];
   const resultsReadyAt = detail?.resultsReadyAt ?? order.resultsReadyAt;
   const canUpload = order.status === "sent_to_lab" || order.status === "results_ready";
+  const canDelete = order.status === "sent_to_lab" || order.status === "results_ready";
   const fail = (e: any) => setErr(e?.response?.data?.message || e?.message || "Request failed");
 
-  const open = async (resultId: number) => {
+  const open = async (resultId: number, fileName: string) => {
     setErr(null);
     try {
       const blob = await downloadLabOrderResult(order.id, resultId);
       const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
+      if (!window.open(url, "_blank")) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch (e) { fail(e); }
+    } catch (e: any) {
+      const data = e?.response?.data;
+      if (data instanceof Blob) {
+        try {
+          const msg = JSON.parse(await data.text())?.message;
+          if (msg) { setErr(String(msg)); return; }
+        } catch { /* fall through to generic */ }
+        setErr("Could not open the result file.");
+        return;
+      }
+      fail(e);
+    }
   };
 
   const remove = async (resultId: number, name: string) => {
@@ -391,8 +410,8 @@ function ResultsSection({ order }: { order: LabOrder }) {
                 <div className="text-xs text-muted-foreground">{fileSizeText(r.sizeBytes)} · {when(r.uploadedAt)}</div>
               </div>
               <div className="flex gap-1">
-                <Button size="sm" variant="outline" onClick={() => open(r.id)}>Open</Button>
-                <Button size="sm" variant="ghost" className="text-red-700" disabled={order.status === "completed" || del.isPending} onClick={() => remove(r.id, r.fileName)}>Delete</Button>
+                <Button size="sm" variant="outline" onClick={() => open(r.id, r.fileName)}>Open</Button>
+                <Button size="sm" variant="ghost" className="text-red-700" disabled={!canDelete || del.isPending} onClick={() => remove(r.id, r.fileName)}>Delete</Button>
               </div>
             </div>
           ))}

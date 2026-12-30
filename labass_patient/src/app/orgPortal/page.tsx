@@ -96,6 +96,7 @@ const OrgPatientsPage: React.FC = () => {
   const [orgType, setOrgType] = useState<OrganizationTypes | "">("");
   const [orgName, setOrgName] = useState<string>("");
   const [labBadge, setLabBadge] = useState(0);
+  const [labInitialSummary, setLabInitialSummary] = useState<{ awaitingResults: number; resultsReady: number } | undefined>(undefined);
   const isLabOrg = String(orgType).toLowerCase() === OrganizationTypes.Laboratory;
   const [userData, setUserData] = useState<any>(null);
   const [showEditNameModal, setShowEditNameModal] = useState(false);
@@ -185,8 +186,17 @@ const OrgPatientsPage: React.FC = () => {
         setOrgName(orgResponse.data.name || "");
         if (String(orgResponse.data.type).toLowerCase() === OrganizationTypes.Laboratory) {
           const view = new URLSearchParams(window.location.search).get("view");
-          if (!view || view === "labOrders") setCurrentView("labOrders");
-          else getLabSummary().then((s) => setLabBadge(s.awaitingResults)).catch(() => {}); // lab view not mounted; LabOrdersView feeds the badge otherwise
+          if (view === "labOrders") setCurrentView("labOrders"); // LabOrdersView fetches the summary itself
+          else {
+            // lab view not mounted yet: fetch once for the badge; default to the lab view only when there is work waiting
+            getLabSummary().then((s) => {
+              setLabBadge(s.awaitingResults);
+              if (!view && s.awaitingResults + s.resultsReady > 0) {
+                setLabInitialSummary(s);
+                setCurrentView("labOrders");
+              }
+            }).catch(() => {});
+          }
         }
       } else {
         setOrgErrorRequiresLogin(
@@ -860,7 +870,7 @@ const OrgPatientsPage: React.FC = () => {
           )}
 
           {currentView === "labOrders" && isLabOrg ? (
-            <LabOrdersView onSummary={(s) => setLabBadge(s.awaitingResults)} />
+            <LabOrdersView initialSummary={labInitialSummary} onSummary={(s) => setLabBadge(s.awaitingResults)} />
           ) : currentView === "wallet" ? (
             <WalletSection />
           ) : isLoadingOrg ? (
