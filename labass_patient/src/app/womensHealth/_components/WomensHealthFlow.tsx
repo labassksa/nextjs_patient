@@ -291,7 +291,7 @@ export default function WomensHealthFlow() {
       case "section": return sectionComplete(step.section, answers);
       case "review": return coreMissing.length === 0;
       case "appointment": return !!slot;
-      case "phone": return /^5\d{8}$/.test(phone.replace(/\s/g, ""));
+      case "phone": return !!token || /^5\d{8}$/.test(phone.replace(/\s/g, "")); // logged in: the phone field is hidden
       case "otp": return otp.every((d) => d !== "");
       case "pay": return plan === "single" || !!bundle;
     }
