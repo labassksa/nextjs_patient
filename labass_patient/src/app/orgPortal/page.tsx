@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import LabBottomNavBar from "./_components/bottomNavBar";
+import LabOrdersView from "./_components/labOrders/LabOrdersView";
+import { getLabSummary } from "./_controllers/labPortal";
 import WalletSection from "./_components/wallet/WalletSection";
 import ConsultationPriceSection from "./_components/ConsultationPriceSection";
 import PaymentMethodSection from "./_components/PaymentMethodSection";
@@ -79,7 +81,7 @@ interface OrgPatient {
 const OrgPatientsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const [currentView, setCurrentView] = useState<"patients" | "registration" | "subscription" | "wallet">(
+  const [currentView, setCurrentView] = useState<"patients" | "registration" | "subscription" | "wallet" | "labOrders">(
     "registration"
   );
   const [patients, setPatients] = useState<OrgPatient[]>([]);
@@ -93,6 +95,8 @@ const OrgPatientsPage: React.FC = () => {
   const [dealType, setDealType] = useState<DealType[]>([]);
   const [orgType, setOrgType] = useState<OrganizationTypes | "">("");
   const [orgName, setOrgName] = useState<string>("");
+  const [labBadge, setLabBadge] = useState(0);
+  const isLabOrg = String(orgType).toLowerCase() === OrganizationTypes.Laboratory;
   const [userData, setUserData] = useState<any>(null);
   const [showEditNameModal, setShowEditNameModal] = useState(false);
   const [editFirstName, setEditFirstName] = useState("");
@@ -179,6 +183,11 @@ const OrgPatientsPage: React.FC = () => {
         setDealType(orgResponse.data.dealType);
         setOrgType(orgResponse.data.type);
         setOrgName(orgResponse.data.name || "");
+        if (String(orgResponse.data.type).toLowerCase() === OrganizationTypes.Laboratory) {
+          const view = new URLSearchParams(window.location.search).get("view");
+          if (!view || view === "labOrders") setCurrentView("labOrders");
+          getLabSummary().then((s) => setLabBadge(s.awaitingResults)).catch(() => {});
+        }
       } else {
         setOrgErrorRequiresLogin(
           "requiresLogin" in orgResponse && orgResponse.requiresLogin === true
@@ -850,7 +859,9 @@ const OrgPatientsPage: React.FC = () => {
             </div>
           )}
 
-          {currentView === "wallet" ? (
+          {currentView === "labOrders" && isLabOrg ? (
+            <LabOrdersView />
+          ) : currentView === "wallet" ? (
             <WalletSection />
           ) : isLoadingOrg ? (
             <div className="flex items-center justify-center min-h-[50vh]">
@@ -1358,6 +1369,8 @@ const OrgPatientsPage: React.FC = () => {
           <LabBottomNavBar
             onToggleView={setCurrentView}
             currentView={currentView}
+            showLabOrders={isLabOrg}
+            labBadge={labBadge}
           />
       </div>
     </I18nextProvider>
