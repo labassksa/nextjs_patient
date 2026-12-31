@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { fetchSubscriptions } from "./_controllers/fetchSubscriptions";
 import Link from "next/link";
 import axios from "axios";
+import { bundleConsultationType, nextStepAfterBundleConsultation } from "@/utils/bundleConsultation";
 import { labelForBundleType } from "@/utils/bundleType";
 import { fetchConsultations } from "@/app/myConsultations/_controllers/myConsultations";
 import {
@@ -57,13 +58,6 @@ const STATUS: Record<
   Failed:    { ar: "فشل",     bg: "#fff0f0", fg: "#b00020", dot: "#ef4444" },
 };
 
-const BUNDLE_CONSULTATION_TYPE: Record<string, string> = {
-  "gpConsultations":         "quick",
-  "specialistConsultations": "specialist",
-  "vitamins":                 "vitamins",
-  "obesityProgram":          "obesity",
-  "sexualHealth":            "sexualHealth",
-};
 
 const fmt = (d?: string) =>
   d
@@ -134,10 +128,11 @@ const SubCard: React.FC<{ sub: Subscription }> = ({ sub }) => {
     setCardError("");
     setStarting(true);
     const startedAt = Date.now();
+    const visitsUsed = Math.max(0, (sub.totalConsultations ?? 0) - (sub.remainingConsultations ?? 0));
     try {
       const token = localStorage.getItem("labass_token");
       if (!token) { router.push("/login"); return; }
-      const consultationType = BUNDLE_CONSULTATION_TYPE[sub.bundle.type] ?? "quick";
+      const consultationType = bundleConsultationType(sub.bundle.type);
       const { data } = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/patient/consultations/create-from-bundle`,
         { bundleType: sub.bundle.type, consultationType },
@@ -146,7 +141,7 @@ const SubCard: React.FC<{ sub: Subscription }> = ({ sub }) => {
       if (data.success && data.data?.consultation?.id) {
         const cid = data.data.consultation.id;
         localStorage.setItem(`subscription_consultation_${cid}`, "1");
-        router.push(`/completeInfo?consultationId=${cid}`);
+        router.push(nextStepAfterBundleConsultation(sub.bundle.type, cid, visitsUsed));
       } else {
         setCardError("تعذّر إنشاء الاستشارة، يرجى المحاولة مجدداً");
       }
@@ -157,13 +152,13 @@ const SubCard: React.FC<{ sub: Subscription }> = ({ sub }) => {
           const match = findMatchingRecentConsultation(recent, {
             startedAt,
             patientScopedList: true,
-            consultationType: BUNDLE_CONSULTATION_TYPE[sub.bundle.type] ?? "quick",
+            consultationType: bundleConsultationType(sub.bundle.type),
             subscriptionId: sub.id,
             bundleType: sub.bundle.type,
           });
           if (match?.id) {
             localStorage.setItem(`subscription_consultation_${match.id}`, "1");
-            router.push(`/completeInfo?consultationId=${match.id}`);
+            router.push(nextStepAfterBundleConsultation(sub.bundle.type, match.id, visitsUsed));
             return;
           }
         } catch {

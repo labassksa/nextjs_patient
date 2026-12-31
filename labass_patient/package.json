@@ -16,7 +16,8 @@
     "test:lab-orders": "node --test tests/lab-orders.test.mjs",
     "demo:wallet": "playwright test tests/wallet-demo.spec.ts",
     "demo:wallet:plain": "DEMO_VIDEO_STYLE=plain playwright test tests/wallet-demo.spec.ts",
-    "test:payment-flows": "playwright test -c playwright.payment.config.ts"
+    "test:payment-flows": "playwright test -c playwright.payment.config.ts",
+    "test:bundle-consultation": "node --test tests/bundle-consultation.test.mjs"
   },
   "dependencies": {
     "@emotion/react": "11.11.4",

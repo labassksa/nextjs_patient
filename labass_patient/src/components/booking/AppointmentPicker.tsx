@@ -67,11 +67,11 @@ const generateSlots = (date: string, now = new Date()): Slot[] => {
 
 /** Backend availability (port of Rakha's GET /api/availability). Falls back to the
     local schedule above when the endpoint (or the booking profile) is not deployed yet. */
-export const fetchSlots = async (doctorKey: string, date: string): Promise<Slot[]> => {
+export const fetchSlots = async (doctorKey: string, date: string, followUp = false): Promise<Slot[]> => {
   const api = process.env.NEXT_PUBLIC_API_URL;
   if (api) {
     try {
-      const r = await fetch(`${api}/appointments/availability?doctorKey=${encodeURIComponent(doctorKey)}&date=${date}`, { cache: "no-store" });
+      const r = await fetch(`${api}/appointments/availability?doctorKey=${encodeURIComponent(doctorKey)}&date=${date}${followUp ? "&followUp=1" : ""}`, { cache: "no-store" });
       if (r.ok) {
         const j = (await r.json()) as { slots?: { startAt: string }[] };
         if (Array.isArray(j.slots)) {
@@ -108,6 +108,7 @@ export default function AppointmentPicker({
   durationMin = SLOT_MINUTES,
   providerLabel,
   copy = "f",
+  followUp = false,
 }: {
   doctorKey: string;
   value: string | null;
@@ -115,6 +116,8 @@ export default function AppointmentPicker({
   durationMin?: number;
   providerLabel: string;
   copy?: PickerCopy;
+  /** Follow-up visit: the backend offers the shorter follow-up slots. */
+  followUp?: boolean;
 }) {
   const t = COPY[copy];
   const days = useMemo(() => buildDays(), []);
@@ -126,9 +129,9 @@ export default function AppointmentPicker({
   useEffect(() => {
     let cancelled = false;
     setSlots(null);
-    fetchSlots(doctorKey, date).then((list) => { if (!cancelled) setSlots(list); }).catch(() => { if (!cancelled) setSlots([]); });
+    fetchSlots(doctorKey, date, followUp).then((list) => { if (!cancelled) setSlots(list); }).catch(() => { if (!cancelled) setSlots([]); });
     return () => { cancelled = true; };
-  }, [doctorKey, date]);
+  }, [doctorKey, date, followUp]);
 
   const grouped = useMemo(() => {
     const g = { morning: [] as Slot[], afternoon: [] as Slot[], evening: [] as Slot[] };
